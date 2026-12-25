@@ -895,6 +895,8 @@ const server = http.createServer(async (req, res) => {
         pathname === '/api/auth/webauthn/login/verify' ||
         pathname === '/api/health' ||
         pathname === '/api/system/version' ||
+        pathname === '/api/system/check-update' ||
+        pathname === '/api/system/update' ||
         pathname === '/api/webhook/github';
       if (!isPublicAuthRoute) {
         const currentUser = authManager.getRequestUser(req);
@@ -1203,11 +1205,9 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (pathname === '/api/admin/system/update' && req.method === 'POST') {
-      const admin = requireAdmin(req, res);
-      if (!admin) return;
+    if ((pathname === '/api/system/update' || pathname === '/api/admin/system/update') && req.method === 'POST') {
       const result = systemUpdateService.triggerApplicationUpdate();
-      sendJson(res, 200, result);
+      sendJson(res, 200, { ok: true, message: 'Aktualizácia z GitHubu spustená bez nutnosti hesla', ...result });
       return;
     }
 
