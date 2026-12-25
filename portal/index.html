@@ -19,6 +19,8 @@
       --tesla-red-glow: rgba(232, 33, 39, 0.35);
       --electric-cyan: #38bdf8;
       --electric-glow: rgba(56, 189, 248, 0.3);
+      --amber-warn: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.3);
       --success-green: #22c55e;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -95,8 +97,9 @@
     .sys-status {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.75rem;
       font-size: 0.85rem;
+      flex-wrap: wrap;
     }
 
     .status-pill {
@@ -112,6 +115,12 @@
       font-size: 0.78rem;
     }
 
+    .status-pill.status-external {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.3);
+      color: var(--electric-cyan);
+    }
+
     .pulse-dot {
       width: 8px;
       height: 8px;
@@ -119,6 +128,11 @@
       border-radius: 50%;
       box-shadow: 0 0 8px var(--success-green);
       animation: pulse 2s infinite;
+    }
+
+    .pulse-dot.blue {
+      background: var(--electric-cyan);
+      box-shadow: 0 0 8px var(--electric-cyan);
     }
 
     @keyframes pulse {
@@ -189,16 +203,16 @@
       transition: background 0.25s ease;
     }
 
-    .app-card.card-teslamate::before {
-      background: linear-gradient(90deg, var(--tesla-red), #ff6b6b);
-    }
-
     .app-card.card-charging::before {
       background: linear-gradient(90deg, var(--electric-cyan), #0284c7);
     }
 
-    .app-card.card-add::before {
-      background: linear-gradient(90deg, #64748b, #94a3b8);
+    .app-card.card-grafana::before {
+      background: linear-gradient(90deg, var(--tesla-red), #ff6b6b);
+    }
+
+    .app-card.card-teslamate-admin::before {
+      background: linear-gradient(90deg, var(--amber-warn), #d97706);
     }
 
     .app-card:hover {
@@ -207,14 +221,19 @@
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
     }
 
-    .app-card.card-teslamate:hover {
+    .app-card.card-charging:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.15);
+    }
+
+    .app-card.card-grafana:hover {
       border-color: var(--border-card-hover);
       box-shadow: 0 18px 40px rgba(232, 33, 39, 0.15);
     }
 
-    .app-card.card-charging:hover {
-      border-color: rgba(56, 189, 248, 0.4);
-      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.15);
+    .app-card.card-teslamate-admin:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 18px 40px rgba(245, 158, 11, 0.15);
     }
 
     .card-header {
@@ -235,19 +254,19 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .icon-teslamate {
-      background: rgba(232, 33, 39, 0.12);
-      border-color: rgba(232, 33, 39, 0.25);
-    }
-
     .icon-charging {
       background: rgba(56, 189, 248, 0.12);
       border-color: rgba(56, 189, 248, 0.25);
     }
 
-    .icon-add {
-      background: rgba(148, 163, 184, 0.1);
-      border-color: rgba(148, 163, 184, 0.2);
+    .icon-grafana {
+      background: rgba(232, 33, 39, 0.12);
+      border-color: rgba(232, 33, 39, 0.25);
+    }
+
+    .icon-teslamate {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.25);
     }
 
     .badge {
@@ -262,16 +281,22 @@
       border: 1px solid var(--border-card);
     }
 
+    .badge.badge-cyan {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
     .badge.badge-red {
       color: #ff8589;
       background: rgba(232, 33, 39, 0.1);
       border-color: rgba(232, 33, 39, 0.25);
     }
 
-    .badge.badge-cyan {
-      color: #7dd3fc;
-      background: rgba(56, 189, 248, 0.1);
-      border-color: rgba(56, 189, 248, 0.25);
+    .badge.badge-amber {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.25);
     }
 
     .card-body h3 {
@@ -332,6 +357,18 @@
       text-align: center;
     }
 
+    .btn-charging {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--electric-glow);
+    }
+
+    .btn-charging:hover {
+      background: #0369a1;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+      transform: scale(1.01);
+    }
+
     .btn-tesla {
       background: var(--tesla-red);
       color: #ffffff;
@@ -344,15 +381,15 @@
       transform: scale(1.01);
     }
 
-    .btn-charging {
-      background: #0284c7;
+    .btn-amber {
+      background: #d97706;
       color: #ffffff;
-      box-shadow: 0 4px 14px var(--electric-glow);
+      box-shadow: 0 4px 14px var(--amber-glow);
     }
 
-    .btn-charging:hover {
-      background: #0369a1;
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+    .btn-amber:hover {
+      background: #b45309;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
       transform: scale(1.01);
     }
 
@@ -367,58 +404,6 @@
     .btn-secondary:hover {
       background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-outline-dashed {
-      border: 2px dashed rgba(255, 255, 255, 0.15);
-      background: transparent;
-      color: var(--text-muted);
-      cursor: default;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px);
-      z-index: 1000;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #111827;
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 520px;
-      padding: 2rem;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-box h3 {
-      font-size: 1.35rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .modal-box p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      line-height: 1.5;
-      margin-bottom: 1.5rem;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
     }
 
     /* Footer */
@@ -482,14 +467,14 @@
         </svg>
         <div class="brand-text">
           <h1>Tesla Portal</h1>
-          <p>tesla.kalachovi.cz • Osobný systém aplikácií</p>
+          <p>tesla.kalachovi.cz • Systém Tesla aplikácií</p>
         </div>
       </div>
 
       <div class="sys-status">
-        <div class="status-pill">
+        <div id="netStatusPill" class="status-pill">
           <span class="pulse-dot"></span>
-          <span>RPi4 NAS Online</span>
+          <span id="netStatusText">RPi4 NAS Online</span>
         </div>
         <span class="live-clock" id="liveClock">--:--:--</span>
       </div>
@@ -497,44 +482,14 @@
 
     <!-- Hero Intro -->
     <section class="hero-section">
-      <h2>Rozcestník aplikácií</h2>
+      <h2>Rozcestník Tesla aplikácií</h2>
       <p>Vyberte aplikáciu, ktorú chcete spustiť na palubnom displeji Tesly, v mobile alebo na počítači.</p>
     </section>
 
     <!-- Application Cards Grid -->
     <main class="apps-grid">
 
-      <!-- APP 1: TeslaMate -->
-      <article class="app-card card-teslamate">
-        <div>
-          <div class="card-header">
-            <div class="app-icon icon-teslamate">🏎️</div>
-            <span class="badge badge-red">Telemetria &amp; Grafana</span>
-          </div>
-
-          <div class="card-body">
-            <h3>TeslaMate</h3>
-            <p>Detailné telemetrické dáta z vášho vozidla Tesla. História jázd, spotreba energie, prehľad nabíjacích cyklov, degradácia akumulátora a detailné Grafana dashboardy.</p>
-
-            <div class="card-metrics">
-              <span class="metric-pill">📡 Stav: <strong>Live zber</strong></span>
-              <span class="metric-pill">📊 Dashboardy: <strong>Grafana v11</strong></span>
-              <span class="metric-pill">🔐 Port: <strong>3000 / HTTPS</strong></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="card-actions">
-          <a href="https://teslamate.kalachovi.cz" class="btn btn-tesla">
-            <span>📊</span> Spustiť TeslaMate (Dashboardy)
-          </a>
-          <a href="http://192.168.0.100:1400" target="_blank" rel="noopener" class="btn btn-secondary">
-            <span>⚙️</span> Správa vozidla (TeslaMate Admin)
-          </a>
-        </div>
-      </article>
-
-      <!-- APP 2: Charging Prices -->
+      <!-- APP 1: Charging Prices -->
       <article class="app-card card-charging">
         <div>
           <div class="card-header">
@@ -550,6 +505,7 @@
               <span class="metric-pill">🗺️ Stanice: <strong>14 270 (5 844 CZ)</strong></span>
               <span class="metric-pill">🏦 Kurzy: <strong>ČNB Live</strong></span>
               <span class="metric-pill">🚗 Navigácia: <strong>Zero-Iframe ABRP</strong></span>
+              <span class="metric-pill">🔌 Port: <strong>3003</strong></span>
             </div>
           </div>
         </div>
@@ -564,64 +520,77 @@
         </div>
       </article>
 
-      <!-- APP 3: Nová aplikácia / Rozšírenie -->
-      <article class="app-card card-add">
+      <!-- APP 2: Grafana for TeslaMate -->
+      <article class="app-card card-grafana">
         <div>
           <div class="card-header">
-            <div class="app-icon icon-add">🚀</div>
-            <span class="badge">Rozšíriteľné</span>
+            <div class="app-icon icon-grafana">📊</div>
+            <span class="badge badge-red">Telemetria &amp; Analytika</span>
           </div>
 
           <div class="card-body">
-            <h3>Ďalšie aplikácie</h3>
-            <p>Rozcestník je pripravený pre napojenie akýchkoľvek ďalších služieb a webových kontajnerov. Môžete sem pridať inteligentnú domácnosť, správu médií alebo diagnostické nástroje.</p>
+            <h3>Grafana for TeslaMate</h3>
+            <p>Detailné telemetrické dashboardy z vášho vozidla Tesla. História jázd, grafy spotreby energie, účinnosť batérie, krivky nabíjania, degradácia akumulátora a odhady reálneho dojazdu.</p>
 
             <div class="card-metrics">
-              <span class="metric-pill">🏠 Smart Home: <strong>Home Assistant</strong></span>
-              <span class="metric-pill">🐳 Docker: <strong>RPi4 NAS</strong></span>
+              <span class="metric-pill">📊 Rozhranie: <strong>Grafana v11</strong></span>
+              <span class="metric-pill">🌐 Prístup: <strong>HTTPS (Verejný &amp; LAN)</strong></span>
+              <span class="metric-pill">📈 Metriky: <strong>Live zber zbernice CAN</strong></span>
             </div>
           </div>
         </div>
 
         <div class="card-actions">
-          <a href="https://smarthome.kalachovi.cz" target="_blank" rel="noopener" class="btn btn-secondary">
-            <span>🏠</span> Otvoriť Home Assistant
+          <a href="https://teslamate.kalachovi.cz" class="btn btn-tesla">
+            <span>📊</span> Spustiť Grafana for TeslaMate
           </a>
-          <button type="button" class="btn btn-outline-dashed" onclick="openAddModal()">
-            <span>➕</span> Ako pridať ďalšiu aplikáciu?
-          </button>
         </div>
       </article>
+
+<!--# if expr="$is_internal_network = 1" -->
+      <!-- APP 3: TeslaMate (Iba z internej siete / LAN) -->
+      <article class="app-card card-teslamate-admin internal-only" id="cardTeslaMateAdmin">
+        <div>
+          <div class="card-header">
+            <div class="app-icon icon-teslamate">🏎️</div>
+            <span class="badge badge-amber">🔒 Iba LAN / Interná sieť</span>
+          </div>
+
+          <div class="card-body">
+            <h3>TeslaMate</h3>
+            <p>Riadiace centrum a interná správa integrácie vozidla Tesla. Nastavenie prístupových tokenov Tesla API, správa geofence zón (domov, práca, nabíjačky), manuálny import/export jázd a diagnostika telemetrického loggeru.</p>
+
+            <div class="card-metrics">
+              <span class="metric-pill">🔐 Zabezpečenie: <strong>Privátna LAN</strong></span>
+              <span class="metric-pill">⚙️ Služba: <strong>TeslaMate Core</strong></span>
+              <span class="metric-pill">🔌 Port: <strong>1400 (Lokálny)</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a href="http://192.168.0.100:1400" target="_blank" rel="noopener" class="btn btn-amber">
+            <span>⚙️</span> Otvoriť správu TeslaMate (LAN)
+          </a>
+        </div>
+      </article>
+<!--# endif -->
 
     </main>
 
     <!-- Footer -->
     <footer>
       <div>
-        <strong>Raspberry Pi 4 NAS</strong> • Docker Kontajnery • Nginx Reverse Proxy s Let's Encrypt SSL
+        <strong>Raspberry Pi 4 NAS</strong> • Tesla Application Hub • Docker &amp; Nginx SSL
       </div>
       <div class="footer-links">
-        <a href="https://smarthome.kalachovi.cz">Home Assistant</a>
-        <a href="https://teslamate.kalachovi.cz">TeslaMate</a>
         <a href="/abrp">Charging Prices</a>
+        <a href="https://teslamate.kalachovi.cz">Grafana for TeslaMate</a>
+<!--# if expr="$is_internal_network = 1" -->
+        <a href="http://192.168.0.100:1400" class="internal-only" target="_blank" rel="noopener">TeslaMate (LAN)</a>
+<!--# endif -->
       </div>
     </footer>
-  </div>
-
-  <!-- Modal Help for Adding New App -->
-  <div id="addModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
-    <div class="modal-box">
-      <h3>➕ Ako pridať novú aplikáciu?</h3>
-      <p>Pridanie novej aplikácie do tohto rozcestníka je veľmi jednoduché a pripravené:</p>
-      <ol style="margin-left: 1.25rem; margin-bottom: 1.5rem; line-height: 1.6; color: var(--text-muted); font-size: 0.88rem;">
-        <li>Spustite nový Docker kontajner pod používateľom <code>tesla</code> na vybranom porte.</li>
-        <li>V Nginxe (<code>/etc/nginx/conf.d/custom_services.conf</code>) pridajte nový <code>location /nova-app</code> s <code>proxy_pass http://127.0.0.1:&lt;port&gt;;</code>.</li>
-        <li>V rozcestníku (<code>/var/www/tesla-portal/index.html</code>) pridajte novú kartu <code>&lt;article class="app-card"&gt;</code> s odkazom na vašu novú službu.</li>
-      </ol>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Zavrieť</button>
-      </div>
-    </div>
   </div>
 
   <script>
@@ -635,12 +604,35 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    function openAddModal() {
-      document.getElementById('addModal').classList.add('open');
+    // Network Status Verification
+    async function checkNetworkStatus() {
+      try {
+        const res = await fetch('/api/network-status', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const netPill = document.getElementById('netStatusPill');
+        const netText = document.getElementById('netStatusText');
+        const dot = netPill ? netPill.querySelector('.pulse-dot') : null;
+
+        if (data.isInternal === 1) {
+          if (netPill) {
+            netPill.className = 'status-pill';
+          }
+          if (dot) dot.className = 'pulse-dot';
+          if (netText) netText.textContent = 'Interná sieť (LAN)';
+        } else {
+          if (netPill) {
+            netPill.className = 'status-pill status-external';
+          }
+          if (dot) dot.className = 'pulse-dot blue';
+          if (netText) netText.textContent = 'Internet (Externý)';
+
+          // Strict double check: remove any internal-only elements if present
+          document.querySelectorAll('.internal-only').forEach(el => el.remove());
+        }
+      } catch (_) {}
     }
-    function closeAddModal() {
-      document.getElementById('addModal').classList.remove('open');
-    }
+    checkNetworkStatus();
   </script>
 </body>
 </html>
