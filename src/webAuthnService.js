@@ -110,38 +110,45 @@ function decodeCbor(buffer) {
 }
 
 /**
- * Converts a COSE Elliptic Curve (P-256 / ES256) public key map to SPKI PEM format
+ * Converts a COSE Elliptic Curve (P-256 / ES256) or RSA (RS256) public key map to SPKI PEM format
  */
 function coseToPem(coseMap) {
-  // COSE Key Map:
-  // 1: kty (2 = EC2)
-  // 3: alg (-7 = ES256)
-  // -1: crv (1 = P-256)
-  // -2: x coordinate (32 bytes)
-  // -3: y coordinate (32 bytes)
   const kty = coseMap.get(1);
-  if (kty !== 2) {
-    throw new Error(`Iba EC2 (P-256 / ES256) kľúče sú aktuálne podporované pre biometriu (kty=${kty})`);
+
+  if (kty === 2) {
+    // EC2 (P-256 / ES256 - iOS Face ID, Touch ID, Android Biometrics)
+    const x = coseMap.get(-2);
+    const y = coseMap.get(-3);
+    if (!x || !y || x.length !== 32 || y.length !== 32) {
+      throw new Error('Neplatné EC P-256 súradnice x/y');
+    }
+    const jwk = {
+      kty: 'EC',
+      crv: 'P-256',
+      x: base64UrlEncode(x),
+      y: base64UrlEncode(y)
+    };
+    const pubKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    return pubKey.export({ type: 'spki', format: 'pem' });
   }
 
-  const x = coseMap.get(-1 === 1 ? -2 : -2);
-  const y = coseMap.get(-3);
-  if (!x || !y || x.length !== 32 || y.length !== 32) {
-    throw new Error('Neplatné EC P-256 súradnice x/y');
+  if (kty === 3) {
+    // RSA (RS256 - Windows Hello)
+    const n = coseMap.get(-1);
+    const e = coseMap.get(-2);
+    if (!n || !e) {
+      throw new Error('Neplatné RSA parametre n/e');
+    }
+    const jwk = {
+      kty: 'RSA',
+      n: base64UrlEncode(n),
+      e: base64UrlEncode(e)
+    };
+    const pubKey = crypto.createPublicKey({ key: jwk, format: 'jwk' });
+    return pubKey.export({ type: 'spki', format: 'pem' });
   }
 
-  // Uncompressed public key point: 0x04 || x || y (65 bytes)
-  const pubKeyPoint = Buffer.concat([Buffer.from([0x04]), x, y]);
-
-  // Standard ASN.1 SPKI header for prime256v1 / secp256r1
-  const spkiHeader = Buffer.from(
-    '3059301306072a8648ce3d020106082a8648ce3d030107034200',
-    'hex'
-  );
-  const der = Buffer.concat([spkiHeader, pubKeyPoint]);
-  const b64 = der.toString('base64').match(/.{1,64}/g).join('\n');
-
-  return `-----BEGIN PUBLIC KEY-----\n${b64}\n-----END PUBLIC KEY-----\n`;
+  throw new Error(`Nepodporovaný typ kľúča (kty=${kty}) pre biometriu`);
 }
 
 /**
