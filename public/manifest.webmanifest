@@ -1,6 +1,6 @@
 {
-  "name": "EV Charge Price Optimizer & AI Agent",
-  "short_name": "EV Charge AI",
+  "name": "Charging Prices",
+  "short_name": "Charging Prices",
   "description": "Offline-first EV charging best price calculator, PDF pricelist AI agent, and charging stations map for Android, Apple iOS, and Tesla.",
   "start_url": "/",
   "display": "standalone",

@@ -3,7 +3,7 @@
 
 const I18N = {
   sk: {
-    appTitle: 'EV Charging Price Optimizer & AI Agent',
+    appTitle: 'Charging Prices',
     appSubtitle: 'EU NAP/NAPCORE • OpenChargeMap • TomTom • HERE • Offline-First',
     btnSync: 'Sync / Offline',
     btnTeslaMode: '🚗 ABRP + Tesla HUD',
@@ -45,7 +45,7 @@ const I18N = {
     aiChatTitle: 'AI Agent Poradca pre Nabíjanie'
   },
   cs: {
-    appTitle: 'EV Charging Price Optimizer & AI Agent',
+    appTitle: 'Charging Prices',
     appSubtitle: 'EU NAP/NAPCORE • OpenChargeMap • TomTom • HERE • Offline-First',
     btnSync: 'Sync / Offline',
     btnTeslaMode: '🚗 ABRP + Tesla HUD',
@@ -87,7 +87,7 @@ const I18N = {
     aiChatTitle: 'AI Agent Poradce pro Nabíjení'
   },
   en: {
-    appTitle: 'EV Charging Price Optimizer & AI Agent',
+    appTitle: 'Charging Prices',
     appSubtitle: 'EU NAP/NAPCORE • OpenChargeMap • TomTom • HERE • Offline-First',
     btnSync: 'Sync / Offline',
     btnTeslaMode: '🚗 ABRP + Tesla HUD',

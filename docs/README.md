@@ -1,4 +1,4 @@
-# EV Charging Price Optimizer, REST API, AI Agent & Mobile/Tesla App
+# Charging Prices - EV Charging Price Optimizer, REST API, AI Agent & Mobile/Tesla App
 
 Kompletná webová aplikácia, zabezpečené REST API pre verejnú IP, oficiálny kurzový prepočet Českej národnej banky (ČNB), AI Agent pre extrakciu PDF a `.har` cenníkov (vrátane **Octopus Electroverse** a **Lidl v 10 krajinách**) a offline-first mobilná / in-car aplikácia (**Android, Apple iOS, Tesla Browser**) navrhnutá pre beh v **Dockeri na Raspberry Pi (`linux/arm64`)** aj na lokálnom serveri.
 

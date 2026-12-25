@@ -1,7 +1,7 @@
 {
-  "name": "ev-charging-hub",
+  "name": "charging-prices",
   "version": "1.0.0",
-  "description": "EV Charging Price Optimizer, AI PDF Pricelist Agent, Map & Offline-First PWA for Web, Android, iOS & Tesla (Raspberry Pi Docker ready)",
+  "description": "Charging Prices - EV Charging Price Optimizer, ABRP Tesla HUD & Offline-First PWA",
   "main": "src/server.js",
   "engines": {
     "node": ">=20.0.0"

@@ -1,4 +1,4 @@
-# ChargePrices - EV Charging Price Optimizer & ABRP Tesla HUD
+# Charging Prices - EV Charging Price Optimizer & ABRP Tesla HUD
 
 Online kalkulácia a porovnávanie reálnych cien nabíjania elektromobilov (ZSE Drive, ČEZ FutureGo, PRE POINT, E.ON Drive, OMV eMotion, Octopus Electroverse, Lidl Plus, ÖAMTC, Tesla Supercharger) v prostredí ABRP a integrovanej webovej aplikácie.
 
