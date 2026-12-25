@@ -2880,8 +2880,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (isAbrpAssetPath(pathname) && req.method === 'GET') {
-      await proxyAbrpAsset(pathname, parsedUrl.search, res);
+    if (isAbrpAssetPath(pathname) && (req.method === 'GET' || req.method === 'HEAD')) {
+      await proxyAbrpAsset(pathname, parsedUrl.search, res, req.method);
       return;
     }
 

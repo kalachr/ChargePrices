@@ -56,7 +56,9 @@ function isAbrpAssetPath(pathname) {
     pathname.startsWith('/_expo/') ||
     pathname.startsWith('/assets/') ||
     pathname.startsWith('/site-assets/') ||
-    pathname.startsWith('/icon/')
+    pathname.startsWith('/icon/') ||
+    pathname === '/favicon-192.png' ||
+    pathname === '/apple-touch-icon.png'
   );
 }
 
@@ -75,8 +77,9 @@ function putAssetCache(key, entry) {
   currentCacheBytes += entry.buffer.length;
 }
 
-async function proxyAbrpAsset(pathname, search, res) {
+async function proxyAbrpAsset(pathname, search, res, method = 'GET') {
   const cacheKey = `${pathname}${search || ''}`;
+  const isHead = method === 'HEAD';
   const cached = assetCache.get(cacheKey);
   if (cached) {
     res.writeHead(200, {
@@ -85,13 +88,18 @@ async function proxyAbrpAsset(pathname, search, res) {
       'Cache-Control': 'public, max-age=86400',
       'Access-Control-Allow-Origin': '*'
     });
-    res.end(cached.buffer);
+    if (isHead) {
+      res.end();
+    } else {
+      res.end(cached.buffer);
+    }
     return;
   }
 
   const upstreamUrl = `${ABRP_ORIGIN}${pathname}${search || ''}`;
   try {
     const upstreamRes = await fetch(upstreamUrl, {
+      method: isHead ? 'HEAD' : 'GET',
       headers: {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -105,17 +113,31 @@ async function proxyAbrpAsset(pathname, search, res) {
         'Content-Type': 'text/plain; charset=utf-8',
         'Access-Control-Allow-Origin': '*'
       });
-      res.end(`Upstream ABRP asset returned ${upstreamRes.status}`);
+      res.end(isHead ? undefined : `Upstream ABRP asset returned ${upstreamRes.status}`);
       return;
     }
 
-    const arrayBuf = await upstreamRes.arrayBuffer();
-    const buffer = Buffer.from(arrayBuf);
     const ext = path.extname(pathname).toLowerCase();
     const contentType =
       ASSET_MIME_MAP[ext] ||
       upstreamRes.headers.get('content-type') ||
       'application/octet-stream';
+
+    if (isHead) {
+      const contentLength = upstreamRes.headers.get('content-length');
+      const headHeaders = {
+        'Content-Type': contentType,
+        'Cache-Control': 'public, max-age=86400',
+        'Access-Control-Allow-Origin': '*'
+      };
+      if (contentLength) headHeaders['Content-Length'] = contentLength;
+      res.writeHead(200, headHeaders);
+      res.end();
+      return;
+    }
+
+    const arrayBuf = await upstreamRes.arrayBuffer();
+    const buffer = Buffer.from(arrayBuf);
 
     putAssetCache(cacheKey, { buffer, contentType });
 
@@ -137,7 +159,7 @@ async function proxyAbrpAsset(pathname, search, res) {
         'Cache-Control': 'public, max-age=86400',
         'Access-Control-Allow-Origin': '*'
       });
-      res.end(fallbackPng);
+      res.end(isHead ? undefined : fallbackPng);
       return;
     }
     if (ext === '.js') {
@@ -148,14 +170,14 @@ async function proxyAbrpAsset(pathname, search, res) {
         'Cache-Control': 'public, max-age=86400',
         'Access-Control-Allow-Origin': '*'
       });
-      res.end(emptyJs);
+      res.end(isHead ? undefined : emptyJs);
       return;
     }
     res.writeHead(502, {
       'Content-Type': 'application/json; charset=utf-8',
       'Access-Control-Allow-Origin': '*'
     });
-    res.end(JSON.stringify({ ok: false, error: `ABRP asset proxy failed: ${err.message}` }));
+    res.end(isHead ? undefined : JSON.stringify({ ok: false, error: `ABRP asset proxy failed: ${err.message}` }));
   }
 }
 
