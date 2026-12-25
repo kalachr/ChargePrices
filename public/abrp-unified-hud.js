@@ -38,6 +38,15 @@
       if (n === 'ČEZ') return 'ČEZ FutureGo';
       if (n === 'E.ON') return 'E.ON Drive';
       if (n === 'Tesla') return 'Tesla Supercharger';
+      if (/enbw/i.test(n)) return 'EnBW';
+      if (/allego/i.test(n)) return 'Allego';
+      if (/fastned/i.test(n)) return 'Fastned';
+      if (/aral/i.test(n)) return 'Aral Pulse';
+      if (/total/i.test(n)) return 'TotalEnergies';
+      if (/ewe/i.test(n)) return 'EWE Go';
+      if (/stadtwerke/i.test(n)) return 'Berliner Stadtwerke';
+      if (/vattenfall/i.test(n)) return 'Vattenfall';
+      if (/shell/i.test(n)) return 'Shell Recharge';
       return n;
     }
     if (ch.operator && ch.operator.name) return ch.operator.name.trim();
@@ -51,19 +60,37 @@
     if (/lidl/i.test(name)) return 'Lidl Plus';
     if (/zse/i.test(name)) return 'ZSE Drive';
     if (/omv|emotion|has-to-be|hastobe/i.test(name)) return 'OMV eMotion';
+    if (/enbw/i.test(name)) return 'EnBW';
+    if (/allego/i.test(name)) return 'Allego';
+    if (/fastned/i.test(name)) return 'Fastned';
+    if (/aral/i.test(name)) return 'Aral Pulse';
+    if (/total/i.test(name)) return 'TotalEnergies';
+    if (/ewe/i.test(name)) return 'EWE Go';
+    if (/stadtwerke|berliner stadtwerke/i.test(name)) return 'Berliner Stadtwerke';
+    if (/vattenfall/i.test(name)) return 'Vattenfall';
+    if (/shell/i.test(name)) return 'Shell Recharge';
 
-    // Check EVSE IDs for country and operator code (e.g. CZ*PRE*, CZ*CEZ*, CZ*EON*)
+    // Check EVSE IDs for country and operator code (e.g. CZ*PRE*, CZ*CEZ*, CZ*EON*, DE*EBW*, etc.)
     if (Array.isArray(ch.evses)) {
       for (const ev of ch.evses) {
         const id = String(ev.id || '').toUpperCase();
         if (id.includes('*PRE*')) return 'PRE POINT';
         if (id.includes('*CEZ*')) return 'ČEZ FutureGo';
         if (id.includes('*EON*')) return 'E.ON Drive';
-        if (id.includes('*ION*')) return 'IONITY';
-        if (id.includes('*TSL*') || id.includes('*TNM*')) return 'Tesla Supercharger';
+        if (id.includes('*ION*') || id.includes('*IOY*')) return 'IONITY';
+        if (id.includes('*TSL*')) return 'Tesla Supercharger';
+        if (id.includes('*TNM*')) return 'Shell Recharge';
         if (id.includes('*LDL*') || id.includes('*LIDL*')) return 'Lidl Plus';
         if (id.includes('*ZSE*')) return 'ZSE Drive';
         if (id.includes('*OMV*')) return 'OMV eMotion';
+        if (id.includes('*EBW*') || id.includes('*ENB*')) return 'EnBW';
+        if (id.includes('*ALL*')) return 'Allego';
+        if (id.includes('*FST*')) return 'Fastned';
+        if (id.includes('*APA*')) return 'Aral Pulse';
+        if (id.includes('*TOT*')) return 'TotalEnergies';
+        if (id.includes('*EWE*')) return 'EWE Go';
+        if (id.includes('*BST*') || id.includes('*BWS*')) return 'Berliner Stadtwerke';
+        if (id.includes('*VAT*') || id.includes('*VF*')) return 'Vattenfall';
       }
     }
     return 'Verejná stanica';
@@ -113,6 +140,12 @@
       ch.location?.long ?? ch.location?.lon ?? ch.location?.lng ??
       ch.long ?? ch.lon ?? ch.lng
     );
+
+    // If coordinates are missing or invalid, do NOT construct a station with dummy coordinates
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+      return null;
+    }
+
     const network = inferOperatorFromAbrpCharger(ch);
     let maxPowerKw = Number(ch.maxPower || ch.max_power || 0);
     let totalPorts = 0;
@@ -165,19 +198,38 @@
     if (freePorts <= 0 && ch.accessibility?.status === 'OPEN') freePorts = totalPorts;
 
     // Smart country inference from address, cues, or coordinates
-    let country = ch.country ? String(ch.country).trim().slice(0, 2).toUpperCase() : '';
+    let country = '';
+    if (ch.country) {
+      const rawCtry = String(ch.country).trim().toUpperCase();
+      if (rawCtry === 'GERMANY' || rawCtry === 'DEUTSCHLAND' || rawCtry === 'DEU' || rawCtry === 'DE') country = 'DE';
+      else if (rawCtry === 'AUSTRIA' || rawCtry === 'ÖSTERREICH' || rawCtry === 'OESTERREICH' || rawCtry === 'AUT' || rawCtry === 'AT') country = 'AT';
+      else if (rawCtry === 'CZECH REPUBLIC' || rawCtry === 'CZECHIA' || rawCtry === 'ČESKO' || rawCtry === 'CZE' || rawCtry === 'CZ') country = 'CZ';
+      else if (rawCtry === 'SLOVAKIA' || rawCtry === 'SLOVENSKO' || rawCtry === 'SVK' || rawCtry === 'SK') country = 'SK';
+      else country = rawCtry.slice(0, 2);
+    }
     if (!country) {
       const text = `${ch.name || ''} ${ch.address || ''} ${ch.city || ''} ${network}`.toLowerCase();
-      if (/(\bdeutschland\b|\bgermany\b|\bde\b|erzgeb|sachsen|bayern|thüringen|brandenburg|straße|str\.|allee|chemnitz|dresden|gelenau|zwönitz|drebach|leipzig|zwickau|annaberg)/i.test(text)) {
+      if (/(\bdeutschland\b|\bgermany\b|\bde\b|berlin|hamburg|münchen|munich|frankfurt|köln|cologne|düsseldorf|stuttgart|potsdam|leipzig|dresden|chemnitz|erzgeb|sachsen|bayern|thüringen|brandenburg|nürnberg|hannover|bremen|dortmund|essen|bonn|karlsruhe|mannheim|augsburg|wiesbaden|mönchengladbach|braunschweig|kiel|aachen|magdeburg|freiburg|krefeld|lübeck|oberhausen|erfurt|mainz|rostock|kassel|hagen|saarbrücken|hamm|ludwigshafen|oldenburg|leverkusen|osnabrück|solingen|heidelberg|herne|neuss|darmstadt|paderborn|regensburg|ingolstadt|würzburg|wolfsburg|ulm|heilbronn|pforzheim|göttingen|bottrop|recklinghausen|reutlingen|koblenz|bergisch|bremerhaven|jena|remscheid|trier|erlangen|moers|siegen|hildesheim|salzgitter|cottbus|kaiserslautern|gütersloh|schwerin|witten|hanau|esslingen|ludwigsburg|flensburg|tübingen|villingen|zwickau|düren|konstanz|dessau|worms|minden|velbert|neumünster|norderstedt|delmenhorst|bamberg|viersen|marburg|rheine|gladbeck|wilhelmshaven|lünen|troisdorf|dorsten|castrop|arnsberg|detmold|lüdenscheid|bocholt|bayreuth|celle|aschaffenburg|dinslaken|aalen|fulda|lippstadt|kerpen|herford|dormagen|plauen|neuwied|weimar|greifswald|stra\u00dfe|strasse|str\.|allee|platz|weg|ring|chaussee|damm|ufer|annaberg|gelenau|zwönitz|drebach)/i.test(text)) {
         country = 'DE';
-      } else if (/(\bölsterreich\b|\baustria\b|\bat\b|wien|salzburg|graz|innsbruck|linz)/i.test(text)) {
+      } else if (/(\bölsterreich\b|\baustria\b|\bat\b|wien|salzburg|graz|innsbruck|linz|klagenfurt|villach|wels|st\. pölten|dornbirn|wiener neustadt|feldkirch|bregenz|leoben|baden|wolfsberg|krems)/i.test(text)) {
         country = 'AT';
-      } else if (/(\bslovensko\b|\bslovakia\b|\bsk\b|bratislava|košice|zilina|banská)/i.test(text)) {
+      } else if (/(\bslovensko\b|\bslovakia\b|\bsk\b|bratislava|košice|zilina|banská|trnava|nitra|prešov|poprad|trenčín|martin|prievidza|zvolen|považská|michalovce|nové zámky)/i.test(text)) {
         country = 'SK';
-      } else if (lat > 50.65 && lng < 14.1) {
+      } else if (lat > 51.06 && lat <= 55.2 && lng >= 5.8 && lng <= 15.2) {
+        // Northern / Central / Eastern Germany (including Berlin, Hamburg, Leipzig, Dresden)
+        country = 'DE';
+      } else if (lat >= 47.2 && lat <= 51.06 && lng >= 5.8 && lng < 12.09) {
+        // Western / Southern Germany (including Munich, Frankfurt, Stuttgart, Cologne)
+        country = 'DE';
+      } else if (lat >= 50.2 && lat <= 51.1 && lng >= 12.09 && lng < 12.35) {
+        // German border region towards CZ (Saxony/Bavaria border)
         country = 'DE';
       } else if (lat >= 48.55 && lat <= 51.06 && lng >= 12.09 && lng <= 18.86) {
-        country = lng < 12.35 ? 'DE' : 'CZ';
+        country = 'CZ';
+      } else if (lat >= 46.3 && lat < 48.55 && lng >= 9.5 && lng <= 17.2) {
+        country = 'AT';
+      } else if (lat >= 47.7 && lat <= 49.65 && lng > 16.85 && lng <= 22.6) {
+        country = 'SK';
       } else {
         country = 'EU';
       }
@@ -192,8 +244,8 @@
       address: ch.address || ch.city || '',
       city: ch.city || '',
       country,
-      lat: Number.isFinite(lat) ? lat : 50.0755,
-      lng: Number.isFinite(lng) ? lng : 14.4378,
+      lat,
+      lng,
       maxPowerKw,
       technologies: maxPowerKw >= 150 ? ['UFC', 'DC'] : (maxPowerKw >= 25 ? ['DC', 'AC'] : ['AC']),
       totalPorts,
@@ -243,7 +295,7 @@
     for (const raw of rawList) {
       const ch = raw?.item || raw;
       const norm = normalizeAbrpDetailedCharger(ch);
-      if (norm && norm.id) {
+      if (norm && norm.id && Number.isFinite(norm.lat) && Number.isFinite(norm.lng)) {
         result.push(norm);
       }
     }
@@ -252,6 +304,8 @@
 
   // Live registry of all ABRP chargers discovered via map panning, search or API responses
   const discoveredAbrpStations = new Map();
+  // Live registry of intercepted native ABRP prices per chargerId
+  const abrpNativePricesMap = new Map();
 
   // Create HUD Element
   const hud = document.createElement('aside');
@@ -1833,82 +1887,90 @@
 
   async function updateStationPricingUI() {
     const st = activeStation;
-    const nameEl = document.getElementById('evuStationName');
-    const metaEl = document.getElementById('evuStationMeta');
-    const portsEl = document.getElementById('evuPortsBadge');
-    const winnerBox = document.getElementById('evuWinnerBox');
-    const winnerName = document.getElementById('evuWinnerName');
-    const winnerPrice = document.getElementById('evuWinnerPrice');
-    const winnerMeta = document.getElementById('evuWinnerMeta');
-    const winnerTier = document.getElementById('evuWinnerTier');
-    const tbody = document.getElementById('evuCardsTbody');
-    const navBtn = document.getElementById('evuBtnNavCar');
-    const cacheBadge = document.getElementById('evuCacheBadge');
-
     if (!st) return;
 
-    nameEl.textContent = st.name || 'Nabíjacia stanica';
-    const stKw = Number(st.maxPowerKw) || 50;
-    const speedTierLabel = stKw >= 150 ? 'UFC 150+ kW' : (stKw >= 40 ? 'DC 50-149 kW' : 'AC do 22 kW');
-    metaEl.textContent = `Sieť: ${st.network || st.operator || 'EÚ'} • ⚡ ${stKw} kW (${speedTierLabel}) • ${st.address || st.city || st.country || ''}`;
-
-    const isMissing = isStationMissingInAbrp(st);
-    const noticeBox = document.getElementById('evuMissingNoticeBox');
-    if (isMissing) {
-      portsEl.className = 'evu-badge-pill evu-badge-missing';
-      portsEl.innerHTML = '📍 Chýba v ABRP';
-      if (noticeBox) {
-        const srcName = st.source || st.provider || (String(st.id).includes('ELECTRO') ? 'Octopus Electroverse' : (String(st.id).includes('OCM') ? 'Open Charge Map' : 'Externá databáza / MPO ČR'));
-        noticeBox.innerHTML = `
-          <strong>📍 Stanica doplnená na mapu cez pinpoint:</strong><br/>
-          Táto reálna stanica pochádza z databázy <em>${escapeHtml(srcName)}</em>, ale zatiaľ chýba v podkladových mapách ABRP. Naša aplikácia pre ňu prepočítala najvýhodnejšie ceny a umiestnila pinpoint na presné GPS súradnice. Nejde o chybu.
-        `;
-        noticeBox.style.display = 'block';
-      }
-    } else {
-      portsEl.className = 'evu-badge-pill';
-      portsEl.textContent = `⚡ ${st.freePorts ?? 2}/${st.totalPorts ?? 2} voľných`;
-      if (noticeBox) {
-        noticeBox.style.display = 'none';
-        noticeBox.innerHTML = '';
-      }
-    }
-
-    navBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`;
-
     try {
-      const [compareRes, cacheRes] = await Promise.all([
-        fetch('/api/cards/compare', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            station: st,
-            sessionParams: {
-              kwh: simKwh,
-              minutes: simMinutes,
-              tech: simTech,
-              targetCurrency
-            }
-          })
-        }),
-        fetch('/api/stations/prices/resolve', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            stations: [st],
-            days: cacheDays,
-            sessionParams: {
-              technology: simTech,
-              kwh: simKwh,
-              minutes: simMinutes,
-              targetCurrency
-            }
-          })
-        })
-      ]);
+      const nameEl = document.getElementById('evuStationName');
+      const metaEl = document.getElementById('evuStationMeta');
+      const portsEl = document.getElementById('evuPortsBadge');
+      const winnerBox = document.getElementById('evuWinnerBox');
+      const winnerName = document.getElementById('evuWinnerName');
+      const winnerPrice = document.getElementById('evuWinnerPrice');
+      const winnerMeta = document.getElementById('evuWinnerMeta');
+      const winnerTier = document.getElementById('evuWinnerTier');
+      const tbody = document.getElementById('evuCardsTbody');
+      const navBtn = document.getElementById('evuBtnNavCar');
+      const cacheBadge = document.getElementById('evuCacheBadge');
+      const noticeBox = document.getElementById('evuMissingNoticeBox');
 
-      const compareData = await compareRes.json();
-      const cacheData = await cacheRes.json();
+      if (nameEl) nameEl.textContent = st.name || 'Nabíjacia stanica';
+      const stKw = Number(st.maxPowerKw) || 50;
+      const speedTierLabel = stKw >= 150 ? 'UFC 150+ kW' : (stKw >= 40 ? 'DC 50-149 kW' : 'AC do 22 kW');
+      if (metaEl) metaEl.textContent = `Sieť: ${st.network || st.operator || 'EÚ'} • ⚡ ${stKw} kW (${speedTierLabel}) • ${st.address || st.city || st.country || ''}`;
+
+      const isMissing = isStationMissingInAbrp(st);
+      if (portsEl) {
+        if (isMissing) {
+          portsEl.className = 'evu-badge-pill evu-badge-missing';
+          portsEl.innerHTML = '📍 Chýba v ABRP';
+          if (noticeBox) {
+            const srcName = st.source || st.provider || (String(st.id).includes('ELECTRO') ? 'Octopus Electroverse' : (String(st.id).includes('OCM') ? 'Open Charge Map' : 'Externá databáza / MPO ČR'));
+            noticeBox.innerHTML = `
+              <strong>📍 Stanica doplnená na mapu cez pinpoint:</strong><br/>
+              Táto reálna stanica pochádza z databázy <em>${escapeHtml(srcName)}</em>, ale zatiaľ chýba v podkladových mapách ABRP. Naša aplikácia pre ňu prepočítala najvýhodnejšie ceny a umiestnila pinpoint na presné GPS súradnice. Nejde o chybu.
+            `;
+            noticeBox.style.display = 'block';
+          }
+        } else {
+          portsEl.className = 'evu-badge-pill';
+          portsEl.textContent = `⚡ ${st.freePorts ?? 2}/${st.totalPorts ?? 2} voľných`;
+          if (noticeBox) {
+            noticeBox.style.display = 'none';
+            noticeBox.innerHTML = '';
+          }
+        }
+      }
+
+      if (navBtn) navBtn.href = `https://www.google.com/maps/dir/?api=1&destination=${st.lat},${st.lng}`;
+
+      let compareData = null;
+      let cacheData = null;
+      try {
+        const [compareRes, cacheRes] = await Promise.all([
+          fetch('/api/cards/compare', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              station: st,
+              sessionParams: {
+                kwh: simKwh,
+                minutes: simMinutes,
+                tech: simTech,
+                targetCurrency
+              }
+            })
+          }),
+          fetch('/api/stations/prices/resolve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              stations: [st],
+              days: cacheDays,
+              sessionParams: {
+                technology: simTech,
+                kwh: simKwh,
+                minutes: simMinutes,
+                targetCurrency
+              }
+            })
+          })
+        ]);
+        if (compareRes && compareRes.ok) compareData = await compareRes.json();
+        if (cacheRes && cacheRes.ok) cacheData = await cacheRes.json();
+      } catch (fErr) {
+        console.warn('[EV HUD] Price fetch warning:', fErr);
+      }
+
       if (cacheData && Array.isArray(cacheData.providerErrors)) {
         activeProviderErrors = cacheData.providerErrors;
         renderProviderWarningBanner(activeProviderErrors);
@@ -1918,29 +1980,78 @@
         cacheBadge.textContent = cachedEntry.fromCache ? `z pamäte (${cacheDays}d)` : `uložené na ${cacheDays}d`;
       }
 
-      const rankings =
+      let rankings =
         compareData?.comparison ||
         compareData?.comparisons ||
         compareData?.rankings ||
         compareData?.results ||
         [];
 
-      if (rankings.length > 0) {
-        const best = compareData.cheapest || rankings[0];
+      // Check if native live ABRP prices exist for this charger
+      const stAbrpId = String(st.abrpId || (String(st.id).startsWith('ABRP_') ? String(st.id).replace('ABRP_', '') : ''));
+      const nativePrices = stAbrpId ? abrpNativePricesMap.get(stAbrpId) : null;
+      if (Array.isArray(nativePrices) && nativePrices.length > 0) {
+        const eurToTarget = targetCurrency === 'CZK' ? 24.5 : (targetCurrency === 'EUR' ? 1.0 : 24.5);
+        const convertedNative = nativePrices.map(np => {
+          const pkEur = np.energyRateEur || 0;
+          const pkTarget = pkEur * eurToTarget;
+          const totalTarget = (np.energyRateEur * simKwh + np.flatFeeEur + (np.timeRateEur * Math.max(0, simMinutes - 60))) * eurToTarget;
+          return {
+            cardName: np.name || 'ABRP Live',
+            provider: np.name || 'ABRP Live',
+            tariffName: `${np.description || ''} [ABRP Live]`.trim(),
+            isSupported: true,
+            supported: true,
+            rateKwhTarget: pkTarget,
+            priceKwhTarget: pkTarget,
+            rateKwh: pkTarget,
+            totalPrice: totalTarget,
+            totalCostConverted: totalTarget,
+            isLiveAbrp: true
+          };
+        });
+
+        // Merge native prices with wallet rankings
+        const merged = [...convertedNative];
+        for (const r of rankings) {
+          const rName = String(r.cardName || r.provider || '').toLowerCase();
+          const alreadyInNative = merged.some(m => m.cardName.toLowerCase().includes(rName.slice(0, 6)));
+          if (!alreadyInNative) {
+            merged.push(r);
+          }
+        }
+        merged.sort((a, b) => {
+          const aSup = a.isSupported !== false && a.supported !== false;
+          const bSup = b.isSupported !== false && b.supported !== false;
+          if (aSup && !bSup) return -1;
+          if (!aSup && bSup) return 1;
+          const aTot = Number(a.totalPrice ?? a.totalCostConverted ?? 9999);
+          const bTot = Number(b.totalPrice ?? b.totalCostConverted ?? 9999);
+          return aTot - bTot;
+        });
+        rankings = merged;
+      }
+
+      const supportedRankings = rankings.filter(r => r.isSupported !== false && r.supported !== false);
+
+      if (rankings.length > 0 && supportedRankings.length > 0) {
+        const best = supportedRankings[0] || compareData?.cheapest || rankings[0];
         const totalVal = Number(best.totalPrice ?? best.totalCostConverted ?? best.totalConverted ?? best.totalCost ?? 0);
         const perKwhVal = Number(best.rateKwhTarget ?? best.priceKwhTarget ?? best.rateKwh ?? (simKwh > 0 ? totalVal / simKwh : (best.pricePerKwh || 0)));
         const czkPerKwh = targetCurrency === 'EUR' ? perKwhVal * 24.5 : perKwhVal;
         const tierInfo = getPriceTier(czkPerKwh);
 
-        winnerBox.className = `evu-winner ${tierInfo.tier === 'yellow' ? 'tier-yellow' : tierInfo.tier === 'red' ? 'tier-red' : ''}`;
-        winnerName.textContent = `${best.cardName || best.provider || 'Najlacnejšia karta'}${best.tariffName ? ' • ' + best.tariffName : ''}`;
-        winnerPrice.textContent = `${perKwhVal.toFixed(2)} ${targetCurrency}/kWh`;
-        const effTech = compareData.technology || best.technology || simTech;
-        const effKw = compareData.maxPowerKw || stKw;
+        if (winnerBox) winnerBox.className = `evu-winner ${tierInfo.tier === 'yellow' ? 'tier-yellow' : tierInfo.tier === 'red' ? 'tier-red' : ''}`;
+        if (winnerName) winnerName.textContent = `${best.cardName || best.provider || 'Najlacnejšia karta'}${best.tariffName ? ' • ' + best.tariffName : ''}`;
+        if (winnerPrice) winnerPrice.textContent = `${perKwhVal.toFixed(2)} ${targetCurrency}/kWh`;
+        const effTech = compareData?.technology || best.technology || simTech;
+        const effKw = compareData?.maxPowerKw || stKw;
         const idleText = cachedEntry?.restrictionText || (cachedEntry?.isUnlimited ? '⏱️ Bez obmedzenia' : (cachedEntry?.restrictionBadge ? `${cachedEntry.restrictionBadge}` : ''));
-        winnerMeta.textContent = `Odhad za ${simKwh} kWh (${effTech} • ${effKw} kW): ${totalVal.toFixed(1)} ${targetCurrency}${idleText ? ' • ' + idleText : ''}`;
-        winnerTier.className = `evu-tier-tag evu-tier-${tierInfo.tier}`;
-        winnerTier.textContent = tierInfo.label;
+        if (winnerMeta) winnerMeta.textContent = `Odhad za ${simKwh} kWh (${effTech} • ${effKw} kW): ${totalVal.toFixed(1)} ${targetCurrency}${idleText ? ' • ' + idleText : ''}`;
+        if (winnerTier) {
+          winnerTier.className = `evu-tier-tag evu-tier-${tierInfo.tier}`;
+          winnerTier.textContent = tierInfo.label;
+        }
 
         // Render multi-speed breakdown if station has multiple distinct speed ports
         const speedBreakdownEl = document.getElementById('evuSpeedBreakdown');
@@ -1968,7 +2079,8 @@
         }
 
         const miniTxt = document.getElementById('evuMiniText');
-        if (miniTxt) miniTxt.textContent = `${st.name.slice(0, 18)}: ${perKwhVal.toFixed(2)} ${targetCurrency}/kWh`;
+        const safeStationName = st && st.name ? String(st.name).slice(0, 18) : 'Stanica';
+        if (miniTxt) miniTxt.textContent = `${safeStationName}: ${perKwhVal.toFixed(2)} ${targetCurrency}/kWh`;
 
         if (mapOverlayEl) {
           mapOverlayEl.querySelectorAll('.ev-map-price-pin').forEach((pin) => {
@@ -1987,32 +2099,36 @@
         };
         updateFavoriteButtonState();
 
-        tbody.innerHTML = rankings.slice(0, 8).map((r, idx) => {
-          const isSupported = r.isSupported !== false && r.supported !== false;
-          const tot = Number(r.totalPrice ?? r.totalCostConverted ?? r.totalConverted ?? r.totalCost ?? 0);
-          const pk = Number(r.rateKwhTarget ?? r.priceKwhTarget ?? r.rateKwh ?? (simKwh > 0 ? tot / simKwh : (r.pricePerKwh || 0)));
-          const tCzk = targetCurrency === 'EUR' ? pk * 24.5 : pk;
-          const ti = isSupported && pk > 0 ? getPriceTier(tCzk) : { tier: 'gray', label: '⚪' };
-          const priceStr = isSupported && pk > 0 ? `${pk.toFixed(2)} ${escapeHtml(targetCurrency)}/kWh` : '--';
-          return `
-            <tr class="evu-row-tier-${ti.tier}">
-              <td style="font-weight:${idx === 0 && isSupported ? '700' : '400'}; color:${idx === 0 && isSupported ? '#38bdf8' : (isSupported ? '#f1f5f9' : '#94a3b8')};">
-                ${escapeHtml(r.cardName || r.provider)}
-                ${r.tariffName ? `<small style="display:block; opacity:0.7; font-size:10px;">${escapeHtml(r.tariffName)}</small>` : ''}
-              </td>
-              <td style="font-weight:${isSupported ? '700' : '400'};">${priceStr}</td>
-            </tr>
-          `;
-        }).join('');
+        if (tbody) {
+          tbody.innerHTML = rankings.slice(0, 8).map((r, idx) => {
+            const isSupported = r.isSupported !== false && r.supported !== false;
+            const tot = Number(r.totalPrice ?? r.totalCostConverted ?? r.totalConverted ?? r.totalCost ?? 0);
+            const pk = Number(r.rateKwhTarget ?? r.priceKwhTarget ?? r.rateKwh ?? (simKwh > 0 ? tot / simKwh : (r.pricePerKwh || 0)));
+            const tCzk = targetCurrency === 'EUR' ? pk * 24.5 : pk;
+            const ti = isSupported && pk > 0 ? getPriceTier(tCzk) : { tier: 'gray', label: '⚪' };
+            const priceStr = isSupported && pk > 0 ? `${pk.toFixed(2)} ${escapeHtml(targetCurrency)}/kWh` : '--';
+            return `
+              <tr class="evu-row-tier-${ti.tier}">
+                <td style="font-weight:${idx === 0 && isSupported ? '700' : '400'}; color:${idx === 0 && isSupported ? '#38bdf8' : (isSupported ? '#f1f5f9' : '#94a3b8')};">
+                  ${escapeHtml(r.cardName || r.provider)}
+                  ${r.tariffName ? `<small style="display:block; opacity:0.7; font-size:10px;">${escapeHtml(r.tariffName)}</small>` : ''}
+                </td>
+                <td style="font-weight:${isSupported ? '700' : '400'};">${priceStr}</td>
+              </tr>
+            `;
+          }).join('');
+        }
       } else {
         activePriceInfo = null;
         updateFavoriteButtonState();
-        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; padding:10px; opacity:0.7;">Žiadne aktívne karty v peňaženke.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; padding:10px; opacity:0.7;">Žiadne aktívne karty v peňaženke pre túto sieť.</td></tr>`;
       }
     } catch (err) {
+      console.error('[EV HUD] updateStationPricingUI error:', err);
       activePriceInfo = null;
       updateFavoriteButtonState();
-      tbody.innerHTML = `<tr><td colspan="2" style="padding:8px; opacity:0.75;">Chyba výpočtu cien: ${escapeHtml(err.message)}</td></tr>`;
+      const tbody = document.getElementById('evuCardsTbody');
+      if (tbody) tbody.innerHTML = `<tr><td colspan="2" style="padding:8px; opacity:0.75;">Chyba výpočtu cien: ${escapeHtml(err.message)}</td></tr>`;
     }
   }
 
@@ -2022,11 +2138,18 @@
     if (list.length > 0) {
       let added = 0;
       for (const st of list) {
+        if (!st || !st.id || !Number.isFinite(Number(st.lat)) || !Number.isFinite(Number(st.lng))) continue;
         if (!discoveredAbrpStations.has(st.id)) {
           discoveredAbrpStations.set(st.id, st);
           added++;
         } else {
-          discoveredAbrpStations.set(st.id, Object.assign({}, discoveredAbrpStations.get(st.id), st));
+          const prev = discoveredAbrpStations.get(st.id);
+          const merged = Object.assign({}, prev, st);
+          if (!Number.isFinite(Number(merged.lat)) || !Number.isFinite(Number(merged.lng))) {
+            merged.lat = prev.lat;
+            merged.lng = prev.lng;
+          }
+          discoveredAbrpStations.set(st.id, merged);
         }
       }
       if (added > 0 || !renderedPins.length) {
@@ -2040,18 +2163,66 @@
     const list = extractAllAbrpChargers(ev.detail);
     const parsed = list[0] || normalizeAbrpDetailedCharger(ev.detail);
     if (parsed) {
-      discoveredAbrpStations.set(parsed.id, parsed);
-      activeStation = parsed;
-      updateStationPricingUI();
-      debouncedRefreshMapPriceTags();
+      const existing = discoveredAbrpStations.get(parsed.id);
+      if ((!Number.isFinite(Number(parsed.lat)) || !Number.isFinite(Number(parsed.lng))) && existing) {
+        parsed.lat = existing.lat;
+        parsed.lng = existing.lng;
+      }
+      if (Number.isFinite(Number(parsed.lat)) && Number.isFinite(Number(parsed.lng))) {
+        discoveredAbrpStations.set(parsed.id, parsed);
+        activeStation = parsed;
+        updateStationPricingUI();
+        debouncedRefreshMapPriceTags();
+      }
     }
   });
 
   // Listen for live ABRP card prices from iternio API!
   window.addEventListener('ev-abrp-charger-prices', (ev) => {
-    const items = ev.detail?.data?.items;
-    if (Array.isArray(items) && items.length > 0) {
-      console.log('[ABRP Live Prices] Intercepted ' + items.length + ' prices from ABRP backend');
+    try {
+      const items = ev.detail?.data?.items;
+      const urlStr = String(ev.detail?.url || '');
+      const m = urlStr.match(/\/charger\/(\d+)\/prices/i);
+      const chargerId = m ? m[1] : null;
+
+      if (Array.isArray(items) && items.length > 0 && chargerId) {
+        console.log(`[ABRP Live Prices] Intercepted ${items.length} prices for charger ${chargerId}`);
+        const parsedList = [];
+        for (const it of items) {
+          if (!it) continue;
+          const pName = it.product?.name || it.product?.description || 'Neznáma karta';
+          const desc = it.product?.description || (it.product?.subscription ? `${it.product.subscription.fee || 0} €/mes.` : '');
+          let energyRateEur = 0;
+          let timeRateEur = 0;
+          let flatFeeEur = 0;
+          if (Array.isArray(it.currentPrice)) {
+            for (const cp of it.currentPrice) {
+              if (cp.type === 'ENERGY') energyRateEur = Number(cp.price) || 0;
+              else if (cp.type === 'TIME') timeRateEur = Number(cp.price) || 0;
+              else if (cp.type === 'FLAT') flatFeeEur = Number(cp.price) || 0;
+            }
+          }
+          parsedList.push({
+            name: pName,
+            description: desc,
+            currency: it.product?.currency || 'EUR',
+            energyRateEur,
+            timeRateEur,
+            flatFeeEur
+          });
+        }
+        abrpNativePricesMap.set(String(chargerId), parsedList);
+
+        // If the active station matches this charger, refresh the UI immediately
+        if (activeStation) {
+          const asAbrpId = String(activeStation.abrpId || (String(activeStation.id).startsWith('ABRP_') ? String(activeStation.id).replace('ABRP_', '') : ''));
+          if (asAbrpId === String(chargerId)) {
+            updateStationPricingUI();
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('[ABRP Live Prices] Error processing intercepted prices:', e);
     }
   });
 
@@ -2611,10 +2782,8 @@
         }
       });
       if (activeStation && Number.isFinite(activeStation.lat) && Number.isFinite(activeStation.lng)) {
-        if (activeStation.lat >= minLat && activeStation.lat <= maxLat && activeStation.lng >= minLng && activeStation.lng <= maxLng) {
-          const asId = String(activeStation.id || `ST_${activeStation.lat}_${activeStation.lng}`);
-          stationMap.set(asId, activeStation);
-        }
+        const asId = String(activeStation.id || `ST_${activeStation.lat}_${activeStation.lng}`);
+        stationMap.set(asId, activeStation);
       }
 
       const stations = Array.from(stationMap.values());

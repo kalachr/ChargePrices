@@ -525,8 +525,9 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
               window.dispatchEvent(new CustomEvent('ev-abrp-evse-status', { detail: json }));
             }
 
-            // Capture all discovered ABRP chargers strictly from verified charger endpoints (_search/, _get/geo-chargers, _get/details, etc.)
-            var isChargerEndpoint = /(_search\/|_get\/geo-chargers|_get\/details|_get\/chargers|\/chargers)/i.test(urlStr);
+            // Capture all discovered ABRP chargers strictly from verified charger endpoints (_search/geopoint, _get/geo-chargers, _get/details, etc.)
+            var isBoundingBoxIds = urlStr.indexOf('bounding-boxes/ids') !== -1;
+            var isChargerEndpoint = !isBoundingBoxIds && /(_search\/geopoint|_get\/geo-chargers|_get\/details|_get\/chargers|\/chargers)/i.test(urlStr);
             if (isChargerEndpoint && json && (Array.isArray(json.items) || Array.isArray(json.chargers) || Array.isArray(json.result && json.result.chargers))) {
               try {
                 window.dispatchEvent(new CustomEvent('ev-abrp-chargers-discovered', { detail: json }));

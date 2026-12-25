@@ -159,7 +159,16 @@ const BUILT_IN_CARDS = [
       'EON': { AC: { priceKwh: 11.80, freeMin: 180, overtimeRateMin: 1.50 }, DC: { priceKwh: 15.80, freeMin: 60, overtimeRateMin: 2.00 }, UFC: { priceKwh: 18.50, freeMin: 45, overtimeRateMin: 2.00 } },
       'IONITY': { AC: { priceKwh: 19.80, freeMin: 60, overtimeRateMin: 2.50 }, DC: { priceKwh: 19.80, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 19.80, freeMin: 60, overtimeRateMin: 2.50 } },
       'TESLA': { AC: { priceKwh: 14.50, freeMin: 60, overtimeRateMin: 10.00 }, DC: { priceKwh: 14.50, freeMin: 60, overtimeRateMin: 10.00 }, UFC: { priceKwh: 14.50, freeMin: 60, overtimeRateMin: 10.00 } },
-      'ZSE': { AC: { priceKwh: 10.80, freeMin: 180, overtimeRateMin: 1.00 }, DC: { priceKwh: 15.20, freeMin: 60, overtimeRateMin: 1.50 }, UFC: { priceKwh: 17.90, freeMin: 30, overtimeRateMin: 2.00 } }
+      'ZSE': { AC: { priceKwh: 10.80, freeMin: 180, overtimeRateMin: 1.00 }, DC: { priceKwh: 15.20, freeMin: 60, overtimeRateMin: 1.50 }, UFC: { priceKwh: 17.90, freeMin: 30, overtimeRateMin: 2.00 } },
+      'ENBW': { AC: { priceKwh: 14.50, freeMin: 240, overtimeRateMin: 2.50 }, DC: { priceKwh: 18.50, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 19.50, freeMin: 45, overtimeRateMin: 2.50 } },
+      'ALLEGO': { AC: { priceKwh: 13.90, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 18.50, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 20.50, freeMin: 45, overtimeRateMin: 2.50 } },
+      'FASTNED': { AC: { priceKwh: 14.00, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 18.90, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 20.90, freeMin: 45, overtimeRateMin: 2.50 } },
+      'TOTALENERGIES': { AC: { priceKwh: 13.50, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 17.90, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 19.90, freeMin: 45, overtimeRateMin: 2.50 } },
+      'ARAL_PULSE': { AC: { priceKwh: 14.50, freeMin: 240, overtimeRateMin: 2.50 }, DC: { priceKwh: 19.00, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 20.50, freeMin: 45, overtimeRateMin: 2.50 } },
+      'EWE_GO': { AC: { priceKwh: 13.20, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 17.50, freeMin: 60, overtimeRateMin: 2.00 }, UFC: { priceKwh: 19.50, freeMin: 45, overtimeRateMin: 2.00 } },
+      'STADTWERKE': { AC: { priceKwh: 13.00, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 17.00, freeMin: 60, overtimeRateMin: 2.00 }, UFC: { priceKwh: 19.00, freeMin: 45, overtimeRateMin: 2.00 } },
+      'VATTENFALL': { AC: { priceKwh: 13.50, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 17.50, freeMin: 60, overtimeRateMin: 2.00 }, UFC: { priceKwh: 19.50, freeMin: 45, overtimeRateMin: 2.00 } },
+      'SHELL': { AC: { priceKwh: 14.20, freeMin: 240, overtimeRateMin: 2.00 }, DC: { priceKwh: 18.50, freeMin: 60, overtimeRateMin: 2.50 }, UFC: { priceKwh: 20.50, freeMin: 45, overtimeRateMin: 2.50 } }
     }
   },
   {
@@ -513,6 +522,9 @@ function loadUserCards(force = false) {
           card.rates = builtin.rates;
           card.availableTariffs = builtin.availableTariffs;
         }
+        if (builtin.networkOverrides) {
+          card.networkOverrides = Object.assign({}, builtin.networkOverrides, card.networkOverrides);
+        }
       }
     }
     userCards.forEach(normalizeCardProperties);
@@ -582,6 +594,9 @@ function loadUserCards(force = false) {
               card.rates = builtin.rates;
               card.availableTariffs = builtin.availableTariffs;
             }
+            if (builtin.networkOverrides) {
+              card.networkOverrides = Object.assign({}, builtin.networkOverrides, card.networkOverrides);
+            }
           }
         }
         userCards.forEach(normalizeCardProperties);
@@ -632,14 +647,21 @@ function resolveStationFamily(station = {}) {
 
   if (op.includes('čez') || op.includes('cez') || op.includes('futurego') || evsePrefix.startsWith('CZ*CEZ')) return { family: 'CEZ', isHomeCz: ctry === 'CZ' };
   if (op.includes('pre') || op.includes('pražská') || op.includes('prazska') || evsePrefix.startsWith('CZ*PRE')) return { family: 'PRE', isHomeCz: ctry === 'CZ' };
-  if (op.includes('e.on') || op.includes('eon') || evsePrefix.startsWith('CZ*EON') || evsePrefix.startsWith('CZ*UFC')) return { family: 'EON', isHomeCz: ctry === 'CZ' };
-  if (op.includes('ionity') || evsePrefix.startsWith('CZ*IOY')) return { family: 'IONITY', isHomeCz: ctry === 'CZ' };
-  if (op.includes('lidl') || op.includes('kaufland') || evsePrefix.startsWith('CZ*LDL')) return { family: 'LIDL', isHomeCz: ctry === 'CZ' };
+  if (op.includes('e.on') || op.includes('eon') || evsePrefix.startsWith('CZ*EON') || evsePrefix.startsWith('CZ*UFC') || evsePrefix.startsWith('DE*EON')) return { family: 'EON', isHomeCz: ctry === 'CZ' };
+  if (op.includes('ionity') || evsePrefix.startsWith('CZ*IOY') || evsePrefix.startsWith('DE*IOY')) return { family: 'IONITY', isHomeCz: ctry === 'CZ' };
+  if (op.includes('lidl') || op.includes('kaufland') || evsePrefix.startsWith('CZ*LDL') || evsePrefix.startsWith('DE*LDL')) return { family: 'LIDL', isHomeCz: ctry === 'CZ' };
   if (op.includes('öamtc') || op.includes('oeamtc') || evsePrefix.startsWith('AT*OEA')) return { family: 'OEAMTC', isHomeCz: false };
   if (op.includes('enbw') || evsePrefix.startsWith('DE*EBW') || evsePrefix.startsWith('DE*ENB')) return { family: 'ENBW', isHomeCz: false };
-  if (op.includes('shell') || evsePrefix.startsWith('CZ*TNM')) return { family: 'SHELL', isHomeCz: ctry === 'CZ' };
-  if (op.includes('orlen') || evsePrefix.startsWith('CZ*ORL')) return { family: 'ORLEN', isHomeCz: ctry === 'CZ' };
-  if (op.includes('innogy') || evsePrefix.startsWith('CZ*INN')) return { family: 'INNOGY', isHomeCz: ctry === 'CZ' };
+  if (op.includes('allego') || evsePrefix.startsWith('DE*ALL') || evsePrefix.startsWith('NL*ALL')) return { family: 'ALLEGO', isHomeCz: false };
+  if (op.includes('fastned') || evsePrefix.startsWith('DE*FST') || evsePrefix.startsWith('NL*FST')) return { family: 'FASTNED', isHomeCz: false };
+  if (op.includes('totalenergies') || op.includes('total energies') || op.includes('total') || evsePrefix.startsWith('DE*TOT') || evsePrefix.startsWith('FR*TOT')) return { family: 'TOTALENERGIES', isHomeCz: false };
+  if (op.includes('aral') || evsePrefix.startsWith('DE*APA')) return { family: 'ARAL_PULSE', isHomeCz: false };
+  if (op.includes('ewe go') || op.includes('ewe-go') || op.includes('ewego') || evsePrefix.startsWith('DE*EWE')) return { family: 'EWE_GO', isHomeCz: false };
+  if (op.includes('berliner stadtwerke') || op.includes('stadtwerke') || evsePrefix.startsWith('DE*BST') || evsePrefix.startsWith('DE*BWS')) return { family: 'STADTWERKE', isHomeCz: false };
+  if (op.includes('vattenfall') || evsePrefix.startsWith('DE*VAT') || evsePrefix.startsWith('DE*VF')) return { family: 'VATTENFALL', isHomeCz: false };
+  if (op.includes('shell') || evsePrefix.startsWith('CZ*TNM') || evsePrefix.startsWith('DE*TNM')) return { family: 'SHELL', isHomeCz: ctry === 'CZ' };
+  if (op.includes('orlen') || evsePrefix.startsWith('CZ*ORL') || evsePrefix.startsWith('DE*ORL')) return { family: 'ORLEN', isHomeCz: ctry === 'CZ' };
+  if (op.includes('innogy') || evsePrefix.startsWith('CZ*INN') || evsePrefix.startsWith('DE*INN')) return { family: 'INNOGY', isHomeCz: ctry === 'CZ' };
   if (op.includes('chargee') || evsePrefix.startsWith('CZ*777') || evsePrefix.startsWith('CZ*TBR')) return { family: 'CHARGEE', isHomeCz: ctry === 'CZ' };
   if (op.includes('eurocharge') || evsePrefix.startsWith('CZ*EUC')) return { family: 'EUROCHARGE', isHomeCz: ctry === 'CZ' };
   if (op.includes('tesla') || evsePrefix.includes('TSL')) return { family: 'TESLA', isHomeCz: ctry === 'CZ' };
@@ -696,7 +718,7 @@ function resolveCardRate(card, station, tech = 'AC') {
     return { rate: defRo[tech] || defRo.AC, networkType: 'Roaming ČR (ostatní)', isRoaming: true };
   }
 
-  // 3. Octopus Electroverse (Strictly verified partner networks: PRE, CEZ, EON, IONITY, TESLA)
+  // 3. Octopus Electroverse (Verified partner networks & international roaming)
   if (card.id === 'octopus_electroverse' || card.id === 'electroverse') {
     if (card.networkOverrides && card.networkOverrides[family]) {
       const ov = card.networkOverrides[family];
@@ -707,7 +729,21 @@ function resolveCardRate(card, station, tech = 'AC') {
         isSupported: true
       };
     }
-    // Strictly require verified network partnership - no universal flat fallback on unrecognized networks
+    // Electroverse widespread roaming in Germany, Austria and EU
+    if (ctry === 'DE' || ctry === 'AT' || ctry === 'NL' || ctry === 'FR' || (ctry && ctry !== 'CZ')) {
+      const defRates = (card.rates && card.rates[tariffId]) || (card.rates && card.rates.standard) || {
+        AC: { priceKwh: 13.50, freeMin: 240, overtimeRateMin: 2.00 },
+        DC: { priceKwh: 17.50, freeMin: 60, overtimeRateMin: 2.50 },
+        UFC: { priceKwh: 19.50, freeMin: 45, overtimeRateMin: 2.50 }
+      };
+      return {
+        rate: defRates[tech] || defRates.AC,
+        networkType: `Electroverse Roaming (${ctry || 'EÚ'})`,
+        isRoaming: true,
+        isSupported: true
+      };
+    }
+    // Strictly require verified network partnership in CZ
     const networkName = station.operator || station.network || family || 'Neznáma sieť';
     return {
       rate: null,
