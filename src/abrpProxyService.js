@@ -416,6 +416,8 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
           finalUrl = url.replace(/https?:\/\/api\.iternio\.com\/1\/session\/user_visit/, '/api/abrp/proxy/session/user_visit');
         } else if (url.indexOf('api.mapbox.com/fonts/v1/') !== -1 && (url.indexOf('Noto%20Sans%20Regular') !== -1 || url.indexOf('Noto Sans Regular') !== -1)) {
           finalUrl = url.replace(/Noto%20Sans%20Regular|Noto Sans Regular/g, 'Open%20Sans%20Regular,Arial%20Unicode%20MS%20Regular');
+        } else if (url.indexOf('accounts.abetterrouteplanner.com/authorize') !== -1 && url.indexOf('redirect_uri=') !== -1) {
+          finalUrl = url.replace(/redirect_uri=[^&]+/g, 'redirect_uri=' + encodeURIComponent('https://abetterrouteplanner.com/abrpAuthRedirect'));
         }
       }
       this.__evUrl = finalUrl;
@@ -455,6 +457,17 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
   if (typeof origFetch === 'function') {
     window.fetch = function(input, init) {
       var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+
+      // Intercept accounts.abetterrouteplanner.com/authorize redirect_uri
+      if (urlStr.indexOf('accounts.abetterrouteplanner.com/authorize') !== -1 && urlStr.indexOf('redirect_uri=') !== -1) {
+        var rewrittenAuthUrl = urlStr.replace(/redirect_uri=[^&]+/g, 'redirect_uri=' + encodeURIComponent('https://abetterrouteplanner.com/abrpAuthRedirect'));
+        if (typeof input === 'string') {
+          input = rewrittenAuthUrl;
+        } else if (input && typeof input === 'object') {
+          try { input = new Request(rewrittenAuthUrl, input); } catch (_) { input = rewrittenAuthUrl; }
+        }
+        urlStr = rewrittenAuthUrl;
+      }
 
       // Mock Firebase installations & webConfig
       if (urlStr.indexOf('firebaseinstallations.googleapis.com') !== -1) {
@@ -540,7 +553,7 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
     };
   }
 
-  // 4. Pre-seed localforage IndexedDB ('persist:@iternio-abrp-v2') asynchronously without blocking script execution
+  // 4. Pre-seed abrp.auth.session in window.localStorage and localforage IndexedDB ('persist:@iternio-abrp-v2')
   window.__seedAbrpIndexedDbAuth__ = function(auth) {
     return new Promise(function(resolve) {
       var settled = false;
@@ -553,10 +566,25 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
       // Safety timeout: Never hang page load under any circumstances
       setTimeout(function() { done(false); }, 400);
 
-      if (!auth || !auth.accessToken || !window.indexedDB) {
+      if (!auth || !auth.accessToken) {
         done(false);
         return;
       }
+
+      var issuedAtSec = auth.issuedAt || Math.floor(Date.now() / 1000);
+      var expiresInSec = auth.expiresIn || 3600;
+      var expirationDateMs = Date.now() + 1000 * expiresInSec;
+
+      // Seed localStorage 'abrp.auth.session' (Native AuthManager storage key used directly by ABRP web)
+      try {
+        var nativeSession = {
+          access_token: auth.accessToken,
+          refresh_token: auth.refreshToken || '',
+          expiration_date: expirationDateMs,
+          is_impersonated: false
+        };
+        window.localStorage.setItem('abrp.auth.session', JSON.stringify(nativeSession));
+      } catch (_) {}
 
       var tokenResponseObj = {
         accessToken: auth.accessToken,
@@ -564,8 +592,8 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
         refreshToken: auth.refreshToken,
         scope: auth.scope,
         tokenType: 'bearer',
-        issuedAt: auth.issuedAt || Math.floor(Date.now() / 1000),
-        expiresIn: auth.expiresIn || 900
+        issuedAt: issuedAtSec,
+        expiresIn: expiresInSec
       };
 
       var abrpAuthSliceStr = JSON.stringify({
@@ -573,6 +601,25 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
         lastLoginTimestamp: Date.now(),
         isImpersonated: false
       });
+
+      // Seed localStorage 'persist:@iternio-abrp-v2' synchronously
+      try {
+        var rawPersist = window.localStorage.getItem('persist:@iternio-abrp-v2');
+        var parsedPersist = {};
+        if (rawPersist) {
+          try { parsedPersist = JSON.parse(rawPersist) || {}; } catch (_) { parsedPersist = {}; }
+        }
+        parsedPersist.abrpAuthentication = abrpAuthSliceStr;
+        if (!parsedPersist._persist) {
+          parsedPersist._persist = JSON.stringify({ version: 27, rehydrated: true });
+        }
+        window.localStorage.setItem('persist:@iternio-abrp-v2', JSON.stringify(parsedPersist));
+      } catch (_) {}
+
+      if (!window.indexedDB) {
+        done(true);
+        return;
+      }
 
       function writeToDb(db) {
         try {
@@ -592,7 +639,7 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
             }
             rootObj.abrpAuthentication = abrpAuthSliceStr;
             if (!rootObj._persist) {
-              rootObj._persist = JSON.stringify({ version: 26, rehydrated: true });
+              rootObj._persist = JSON.stringify({ version: 27, rehydrated: true });
             }
             store.put(JSON.stringify(rootObj), 'persist:@iternio-abrp-v2');
           };
@@ -658,25 +705,18 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
             window.dispatchEvent(new CustomEvent('ev-abrp-user-ready', { detail: st.session.user }));
             return;
           }
-          if (attempts === 6 && window.__ABRP_SERVER_AUTH__ && window.__ABRP_SERVER_AUTH__.accessToken) {
+          if (attempts >= 4 && window.__ABRP_SERVER_AUTH__ && window.__ABRP_SERVER_AUTH__.accessToken) {
             var a = window.__ABRP_SERVER_AUTH__;
-            var dispatch = store.getDispatch();
-            dispatch({
-              type: 'abrpAuthentication/setTokenResponse',
-              payload: {
-                getRequestConfig: function() {
-                  return {
-                    accessToken: a.accessToken,
-                    idToken: a.idToken,
-                    refreshToken: a.refreshToken,
-                    scope: a.scope,
-                    tokenType: 'bearer',
-                    issuedAt: a.issuedAt || Math.floor(Date.now() / 1000),
-                    expiresIn: a.expiresIn || 900
-                  };
-                }
-              }
-            });
+            var dispatch = typeof store.dispatch === 'function' ? store.dispatch.bind(store) : (typeof store.getDispatch === 'function' ? store.getDispatch() : null);
+            if (dispatch) {
+              dispatch({
+                type: 'abrpAuthentication/authSessionChanged'
+              });
+              dispatch({
+                type: 'abrpAuthenticationLoggedInAction',
+                payload: { method: 'abrp' }
+              });
+            }
           }
         } catch (_) {}
       }
