@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Tesla Portal • Rozcestník aplikácií</title>
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%23e82127' d='M50 20c15 0 28 6 36 15l-10 8c-6-6-16-10-26-10s-20 4-26 10l-10-8c8-9 21-15 36-15zm0 18c9 0 18 3 24 8l-8 7c-4-4-10-6-16-6s-12 2-16 6l-8-7c6-5 15-8 24-8zm-4 17h8v32h-8V55z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: rgba(18, 24, 38, 0.75);
+      --bg-card-hover: rgba(26, 35, 56, 0.88);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --border-card-hover: rgba(232, 33, 39, 0.4);
+      --tesla-red: #e82127;
+      --tesla-red-glow: rgba(232, 33, 39, 0.35);
+      --electric-cyan: #38bdf8;
+      --electric-glow: rgba(56, 189, 248, 0.3);
+      --success-green: #22c55e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 0%, #151d30 0%, var(--bg-main) 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1.5rem 1rem 2.5rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.25rem;
+      border-bottom: 1px solid var(--border-card);
+      padding-bottom: 1rem;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .tesla-logo {
+      width: 36px;
+      height: 36px;
+      fill: var(--tesla-red);
+      filter: drop-shadow(0 0 10px var(--tesla-red-glow));
+    }
+
+    .brand-text h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-text p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .sys-status {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--success-green);
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--success-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--success-green);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .live-clock {
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* Hero / Intro */
+    .hero-section {
+      text-align: center;
+      padding: 1.5rem 0 0.5rem 0;
+    }
+
+    .hero-section h2 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #ffffff 40%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-section p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 650px;
+      margin: 0 auto;
+    }
+
+    /* Apps Grid */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .app-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: transparent;
+      transition: background 0.25s ease;
+    }
+
+    .app-card.card-teslamate::before {
+      background: linear-gradient(90deg, var(--tesla-red), #ff6b6b);
+    }
+
+    .app-card.card-charging::before {
+      background: linear-gradient(90deg, var(--electric-cyan), #0284c7);
+    }
+
+    .app-card.card-add::before {
+      background: linear-gradient(90deg, #64748b, #94a3b8);
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .app-card.card-teslamate:hover {
+      border-color: var(--border-card-hover);
+      box-shadow: 0 18px 40px rgba(232, 33, 39, 0.15);
+    }
+
+    .app-card.card-charging:hover {
+      border-color: rgba(56, 189, 248, 0.4);
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.15);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.25rem;
+    }
+
+    .app-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .icon-teslamate {
+      background: rgba(232, 33, 39, 0.12);
+      border-color: rgba(232, 33, 39, 0.25);
+    }
+
+    .icon-charging {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .icon-add {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.35rem 0.65rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid var(--border-card);
+    }
+
+    .badge.badge-red {
+      color: #ff8589;
+      background: rgba(232, 33, 39, 0.1);
+      border-color: rgba(232, 33, 39, 0.25);
+    }
+
+    .badge.badge-cyan {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      border-color: rgba(56, 189, 248, 0.25);
+    }
+
+    .card-body h3 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-body p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-metrics {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      font-size: 0.75rem;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-card);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+    }
+
+    .metric-pill strong {
+      color: var(--text-main);
+    }
+
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      text-align: center;
+    }
+
+    .btn-tesla {
+      background: var(--tesla-red);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--tesla-red-glow);
+    }
+
+    .btn-tesla:hover {
+      background: #ff2a30;
+      box-shadow: 0 6px 20px rgba(232, 33, 39, 0.5);
+      transform: scale(1.01);
+    }
+
+    .btn-charging {
+      background: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--electric-glow);
+    }
+
+    .btn-charging:hover {
+      background: #0369a1;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+      transform: scale(1.01);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border-color: var(--border-card);
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-outline-dashed {
+      border: 2px dashed rgba(255, 255, 255, 0.15);
+      background: transparent;
+      color: var(--text-muted);
+      cursor: default;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #111827;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      padding: 2rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-box h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-box p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-card);
+      width: 100%;
+      max-width: 1100px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.25rem;
+    }
+
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--electric-cyan);
+    }
+
+    @media (max-width: 768px) {
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+      .hero-section h2 {
+        font-size: 1.75rem;
+      }
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top System Bar -->
+    <header class="top-bar">
+      <div class="brand-area">
+        <svg class="tesla-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 20c15 0 28 6 36 15l-10 8c-6-6-16-10-26-10s-20 4-26 10l-10-8c8-9 21-15 36-15zm0 18c9 0 18 3 24 8l-8 7c-4-4-10-6-16-6s-12 2-16 6l-8-7c6-5 15-8 24-8zm-4 17h8v32h-8V55z"/>
+        </svg>
+        <div class="brand-text">
+          <h1>Tesla Portal</h1>
+          <p>tesla.kalachovi.cz • Osobný systém aplikácií</p>
+        </div>
+      </div>
+
+      <div class="sys-status">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>RPi4 NAS Online</span>
+        </div>
+        <span class="live-clock" id="liveClock">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- Hero Intro -->
+    <section class="hero-section">
+      <h2>Rozcestník aplikácií</h2>
+      <p>Vyberte aplikáciu, ktorú chcete spustiť na palubnom displeji Tesly, v mobile alebo na počítači.</p>
+    </section>
+
+    <!-- Application Cards Grid -->
+    <main class="apps-grid">
+
+      <!-- APP 1: TeslaMate -->
+      <article class="app-card card-teslamate">
+        <div>
+          <div class="card-header">
+            <div class="app-icon icon-teslamate">🏎️</div>
+            <span class="badge badge-red">Telemetria &amp; Grafana</span>
+          </div>
+
+          <div class="card-body">
+            <h3>TeslaMate</h3>
+            <p>Detailné telemetrické dáta z vášho vozidla Tesla. História jázd, spotreba energie, prehľad nabíjacích cyklov, degradácia akumulátora a detailné Grafana dashboardy.</p>
+
+            <div class="card-metrics">
+              <span class="metric-pill">📡 Stav: <strong>Live zber</strong></span>
+              <span class="metric-pill">📊 Dashboardy: <strong>Grafana v11</strong></span>
+              <span class="metric-pill">🔐 Port: <strong>3000 / HTTPS</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a href="https://teslamate.kalachovi.cz" class="btn btn-tesla">
+            <span>📊</span> Spustiť TeslaMate (Dashboardy)
+          </a>
+          <a href="http://192.168.0.100:1400" target="_blank" rel="noopener" class="btn btn-secondary">
+            <span>⚙️</span> Správa vozidla (TeslaMate Admin)
+          </a>
+        </div>
+      </article>
+
+      <!-- APP 2: Charging Prices -->
+      <article class="app-card card-charging">
+        <div>
+          <div class="card-header">
+            <div class="app-icon icon-charging">⚡</div>
+            <span class="badge badge-cyan">ABRP HUD &amp; Cenníky</span>
+          </div>
+
+          <div class="card-body">
+            <h3>Charging Prices</h3>
+            <p>Inteligentný optimalizátor cien nabíjania elektromobilu s podporou viac ako 14 000 staníc v Európe. Živý kurz ČNB, multikartové roamingové tarify (ZSE, ČEZ, PRE, E.ON, OMV, Electroverse, Lidl, Tesla) a integrovaná mapa ABRP s cenovým HUD.</p>
+
+            <div class="card-metrics">
+              <span class="metric-pill">🗺️ Stanice: <strong>14 270 (5 844 CZ)</strong></span>
+              <span class="metric-pill">🏦 Kurzy: <strong>ČNB Live</strong></span>
+              <span class="metric-pill">🚗 Navigácia: <strong>Zero-Iframe ABRP</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a href="/abrp" class="btn btn-charging">
+            <span>🗺️</span> Spustiť Charging Prices (ABRP HUD)
+          </a>
+          <a href="/abrp/?view=settings" class="btn btn-secondary">
+            <span>💳</span> Kalkulačka &amp; Správa kariet a taríf
+          </a>
+        </div>
+      </article>
+
+      <!-- APP 3: Nová aplikácia / Rozšírenie -->
+      <article class="app-card card-add">
+        <div>
+          <div class="card-header">
+            <div class="app-icon icon-add">🚀</div>
+            <span class="badge">Rozšíriteľné</span>
+          </div>
+
+          <div class="card-body">
+            <h3>Ďalšie aplikácie</h3>
+            <p>Rozcestník je pripravený pre napojenie akýchkoľvek ďalších služieb a webových kontajnerov. Môžete sem pridať inteligentnú domácnosť, správu médií alebo diagnostické nástroje.</p>
+
+            <div class="card-metrics">
+              <span class="metric-pill">🏠 Smart Home: <strong>Home Assistant</strong></span>
+              <span class="metric-pill">🐳 Docker: <strong>RPi4 NAS</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a href="https://smarthome.kalachovi.cz" target="_blank" rel="noopener" class="btn btn-secondary">
+            <span>🏠</span> Otvoriť Home Assistant
+          </a>
+          <button type="button" class="btn btn-outline-dashed" onclick="openAddModal()">
+            <span>➕</span> Ako pridať ďalšiu aplikáciu?
+          </button>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div>
+        <strong>Raspberry Pi 4 NAS</strong> • Docker Kontajnery • Nginx Reverse Proxy s Let's Encrypt SSL
+      </div>
+      <div class="footer-links">
+        <a href="https://smarthome.kalachovi.cz">Home Assistant</a>
+        <a href="https://teslamate.kalachovi.cz">TeslaMate</a>
+        <a href="/abrp">Charging Prices</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Help for Adding New App -->
+  <div id="addModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal-box">
+      <h3>➕ Ako pridať novú aplikáciu?</h3>
+      <p>Pridanie novej aplikácie do tohto rozcestníka je veľmi jednoduché a pripravené:</p>
+      <ol style="margin-left: 1.25rem; margin-bottom: 1.5rem; line-height: 1.6; color: var(--text-muted); font-size: 0.88rem;">
+        <li>Spustite nový Docker kontajner pod používateľom <code>tesla</code> na vybranom porte.</li>
+        <li>V Nginxe (<code>/etc/nginx/conf.d/custom_services.conf</code>) pridajte nový <code>location /nova-app</code> s <code>proxy_pass http://127.0.0.1:&lt;port&gt;;</code>.</li>
+        <li>V rozcestníku (<code>/var/www/tesla-portal/index.html</code>) pridajte novú kartu <code>&lt;article class="app-card"&gt;</code> s odkazom na vašu novú službu.</li>
+      </ol>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Zavrieť</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Live Digital Clock
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('sk-SK', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const clockEl = document.getElementById('liveClock');
+      if (clockEl) clockEl.textContent = timeStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function openAddModal() {
+      document.getElementById('addModal').classList.add('open');
+    }
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>
