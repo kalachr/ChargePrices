@@ -3,7 +3,7 @@
   "apiEndpoint": "https://api.cnb.cz/cnbapi/exrates/daily?lang=EN",
   "validFor": "2026-12-23",
   "order": 246,
-  "fetchedAt": "2026-12-25T10:16:58.248Z",
+  "fetchedAt": "2026-12-25T14:11:29.661Z",
   "live": true,
   "czkPerUnit": {
     "CZK": 1,

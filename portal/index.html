@@ -511,10 +511,10 @@
         </div>
 
         <div class="card-actions">
-          <a href="/abrp" class="btn btn-charging">
+          <a href="/ChargingPrices" class="btn btn-charging">
             <span>🗺️</span> Spustiť Charging Prices (ABRP HUD)
           </a>
-          <a href="/abrp/?view=settings" class="btn btn-secondary">
+          <a href="/ChargingPrices/?view=settings" class="btn btn-secondary">
             <span>💳</span> Kalkulačka &amp; Správa kariet a taríf
           </a>
         </div>
@@ -541,8 +541,11 @@
         </div>
 
         <div class="card-actions">
-          <a href="https://teslamate.kalachovi.cz" class="btn btn-tesla">
+          <a href="/teslamate" class="btn btn-tesla">
             <span>📊</span> Spustiť Grafana for TeslaMate
+          </a>
+          <a href="https://teslamate.kalachovi.cz" target="_blank" rel="noopener" class="btn btn-secondary">
+            <span>🌐</span> teslamate.kalachovi.cz
           </a>
         </div>
       </article>
@@ -569,7 +572,7 @@
         </div>
 
         <div class="card-actions">
-          <a href="http://192.168.0.100:1400" target="_blank" rel="noopener" class="btn btn-amber">
+          <a href="/teslamate-admin" class="btn btn-amber">
             <span>⚙️</span> Otvoriť správu TeslaMate (LAN)
           </a>
         </div>
@@ -584,10 +587,10 @@
         <strong>Raspberry Pi 4 NAS</strong> • Tesla Application Hub • Docker &amp; Nginx SSL
       </div>
       <div class="footer-links">
-        <a href="/abrp">Charging Prices</a>
-        <a href="https://teslamate.kalachovi.cz">Grafana for TeslaMate</a>
+        <a href="/ChargingPrices">Charging Prices</a>
+        <a href="/teslamate">Grafana for TeslaMate</a>
 <!--# if expr="$is_internal_network = 1" -->
-        <a href="http://192.168.0.100:1400" class="internal-only" target="_blank" rel="noopener">TeslaMate (LAN)</a>
+        <a href="/teslamate-admin" class="internal-only">TeslaMate (LAN)</a>
 <!--# endif -->
       </div>
     </footer>
