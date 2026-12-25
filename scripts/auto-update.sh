@@ -50,6 +50,7 @@ fi
 
 # 2. Pull latest code
 log "Pulling latest code from origin/main..."
+git stash --quiet 2>/dev/null || true
 git pull origin main --quiet
 
 # 3. Rebuild and restart docker containers
