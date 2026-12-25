@@ -1,0 +1,23 @@
+node_modules/
+tmp/
+dist/
+android/
+ios/
+.env
+*.log
+*.dex
+*.apk
+*.apkm
+
+# User Credentials & Sensitive Data
+data/users.json
+data/provider_accounts.json
+data/abrp_session.json
+data/auth-secret.key
+data/*.key
+data/.jwt_secret
+data/abrp_index_cache.html
+data/test_write.txt
+data/prices_db.json
+data/stations_cache.json
+data/db.json

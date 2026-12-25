@@ -1,0 +1,1594 @@
+[
+  {
+    "id": "cez_futurego",
+    "name": "ČEZ FutureGo",
+    "provider": "ČEZ",
+    "icon": "⚡",
+    "color": "#e65100",
+    "description": "Oficiálny cenník ČEZ FutureGo (10/2026). Výhodné na staniciach ČEZ a roamingových partneroch.",
+    "isDefaultActive": true,
+    "availableTariffs": [
+      {
+        "id": "basic",
+        "name": "Basic (bez paušálu)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "standard",
+        "name": "Standard (100 Kč/mes.)",
+        "monthlyFeeCzk": 100
+      },
+      {
+        "id": "premium",
+        "name": "Premium (300 Kč/mes.)",
+        "monthlyFeeCzk": 300
+      }
+    ],
+    "selectedTariff": "basic",
+    "rates": {
+      "basic": {
+        "AC": {
+          "priceKwh": 9.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 12.9,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 15.9,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "standard": {
+        "AC": {
+          "priceKwh": 9.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 12.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 14.4,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "premium": {
+        "AC": {
+          "priceKwh": 9.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 11.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 13.4,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "PRE": {
+        "AC": {
+          "priceKwh": 12.4,
+          "freeMin": 180,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 18.4,
+          "freeMin": 60,
+          "overtimeRateMin": 3
+        },
+        "UFC": {
+          "priceKwh": 19.4,
+          "freeMin": 30,
+          "overtimeRateMin": 3
+        }
+      },
+      "EON": {
+        "AC": {
+          "priceKwh": 15.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 18.9,
+          "freeMin": 60,
+          "overtimeRateMin": 4
+        },
+        "UFC": {
+          "priceKwh": 20.9,
+          "freeMin": 45,
+          "overtimeRateMin": 4
+        }
+      },
+      "EON_UFC": {
+        "AC": {
+          "priceKwh": 13.4,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 18.4,
+          "freeMin": 120,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 21.4,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "LIDL": {
+        "AC": {
+          "priceKwh": 9.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 12.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 12.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        }
+      },
+      "IONITY": {
+        "AC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 2.9
+        },
+        "DC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 2.9
+        },
+        "UFC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 2.9
+        }
+      },
+      "SHELL": {
+        "AC": {
+          "priceKwh": 16.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 16.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 16.4,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "ORLEN": {
+        "AC": {
+          "priceKwh": 12.9,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 12.9,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 12.9,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "INNOGY": {
+        "AC": {
+          "priceKwh": 12.4,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 19.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 19.4,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        }
+      },
+      "CHARGEE": {
+        "AC": {
+          "priceKwh": 19.4,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 23.9,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 25.4,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        }
+      },
+      "EUROCHARGE": {
+        "AC": {
+          "priceKwh": 11.4,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 14.4,
+          "freeMin": 15,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 16.4,
+          "freeMin": 15,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 15.9,
+        "freeMin": 480,
+        "overtimeRateMin": 3
+      },
+      "DC": {
+        "priceKwh": 18.9,
+        "freeMin": 90,
+        "overtimeRateMin": 4
+      },
+      "UFC": {
+        "priceKwh": 21.9,
+        "freeMin": 45,
+        "overtimeRateMin": 4
+      }
+    },
+    "tariffs": [
+      {
+        "id": "basic",
+        "name": "Basic (bez paušálu)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "standard",
+        "name": "Standard (100 Kč/mes.)",
+        "monthlyFeeCzk": 100
+      },
+      {
+        "id": "premium",
+        "name": "Premium (300 Kč/mes.)",
+        "monthlyFeeCzk": 300
+      }
+    ],
+    "activeTariffId": "basic",
+    "isActive": true,
+    "enabled": true,
+    "activeTariffName": "Basic (bez paušálu)",
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+dobijeni@gmail.com",
+    "discountPercent": 0,
+    "statusNote": "Prihlásený účet: radoslav.kalach+dobijeni@gmail.com (ČEZ FutureGo Basic (0 Kč/mes.))"
+  },
+  {
+    "id": "pre_point",
+    "name": "PRE POINT",
+    "provider": "PRE",
+    "icon": "🔌",
+    "color": "#00838f",
+    "description": "Oficiálny cenník PRE POINT (od 1. 12. 2025). Najhustejšia sieť v Prahe.",
+    "isDefaultActive": true,
+    "availableTariffs": [
+      {
+        "id": "start",
+        "name": "PRE CHARGE START (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "silver",
+        "name": "PRE CHARGE SILVER (0 Kč/mes. - štandard)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "gold",
+        "name": "PRE CHARGE GOLD (150 Kč/mes.)",
+        "monthlyFeeCzk": 150
+      },
+      {
+        "id": "platinum",
+        "name": "PRE CHARGE PLATINUM (300 Kč/mes.)",
+        "monthlyFeeCzk": 300
+      },
+      {
+        "id": "night",
+        "name": "PRE CHARGE NIGHT (300 Kč/mes. - nočné nabíjanie)",
+        "monthlyFeeCzk": 300
+      }
+    ],
+    "selectedTariff": "silver",
+    "rates": {
+      "start": {
+        "AC": {
+          "priceKwh": 9,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 12,
+          "freeMin": 60,
+          "overtimeRateMin": 1
+        },
+        "UFC": {
+          "priceKwh": 14,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "silver": {
+        "AC": {
+          "priceKwh": 8,
+          "freeMin": 180,
+          "overtimeRateMin": 0.5
+        },
+        "DC": {
+          "priceKwh": 11,
+          "freeMin": 60,
+          "overtimeRateMin": 1
+        },
+        "UFC": {
+          "priceKwh": 13,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "gold": {
+        "AC": {
+          "priceKwh": 7,
+          "freeMin": 180,
+          "overtimeRateMin": 0.5
+        },
+        "DC": {
+          "priceKwh": 10,
+          "freeMin": 60,
+          "overtimeRateMin": 1
+        },
+        "UFC": {
+          "priceKwh": 12,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "platinum": {
+        "AC": {
+          "priceKwh": 7,
+          "freeMin": 240,
+          "overtimeRateMin": 0.5
+        },
+        "DC": {
+          "priceKwh": 10,
+          "freeMin": 90,
+          "overtimeRateMin": 1
+        },
+        "UFC": {
+          "priceKwh": 11,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        }
+      },
+      "night": {
+        "AC": {
+          "priceKwh": 8,
+          "freeMin": 240,
+          "overtimeRateMin": 0.5
+        },
+        "DC": {
+          "priceKwh": 11,
+          "freeMin": 60,
+          "overtimeRateMin": 1
+        },
+        "UFC": {
+          "priceKwh": 13,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "CEZ": {
+        "AC": {
+          "priceKwh": 11.5,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 16.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 18,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "EON": {
+        "AC": {
+          "priceKwh": 12,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 17.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 19.5,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "IONITY": {
+        "AC": {
+          "priceKwh": 22,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 22,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 22,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 14.5,
+        "freeMin": 180,
+        "overtimeRateMin": 2
+      },
+      "DC": {
+        "priceKwh": 19,
+        "freeMin": 60,
+        "overtimeRateMin": 3
+      },
+      "UFC": {
+        "priceKwh": 22,
+        "freeMin": 30,
+        "overtimeRateMin": 3
+      }
+    },
+    "tariffs": [
+      {
+        "id": "start",
+        "name": "PRE CHARGE START (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "silver",
+        "name": "PRE CHARGE SILVER (0 Kč/mes. - štandard)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "gold",
+        "name": "PRE CHARGE GOLD (150 Kč/mes.)",
+        "monthlyFeeCzk": 150
+      },
+      {
+        "id": "platinum",
+        "name": "PRE CHARGE PLATINUM (300 Kč/mes.)",
+        "monthlyFeeCzk": 300
+      },
+      {
+        "id": "night",
+        "name": "PRE CHARGE NIGHT (300 Kč/mes. - nočné nabíjanie)",
+        "monthlyFeeCzk": 300
+      }
+    ],
+    "activeTariffId": "silver",
+    "isActive": true,
+    "enabled": true,
+    "activeTariffName": "PRE CHARGE SILVER (0 Kč/mes. - štandard)",
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "hasUserLogin": true,
+    "userEmail": "blankarajdlova@seznam.cz",
+    "discountPercent": 0,
+    "statusNote": "Prihlásený účet: blankarajdlova@seznam.cz (PRE CHARGE SILVER (0 Kč/mes. - štandard))"
+  },
+  {
+    "id": "octopus_electroverse",
+    "name": "Octopus Electroverse",
+    "provider": "Octopus Energy",
+    "icon": "🐙",
+    "color": "#311b92",
+    "description": "Jedna karta a aplikácia pre tisíce sietí po celej Európe bez mesačného poplatku.",
+    "isDefaultActive": true,
+    "availableTariffs": [
+      {
+        "id": "standard",
+        "name": "Electroverse Standard (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "selectedTariff": "standard",
+    "rates": {
+      "standard": {
+        "AC": {
+          "priceKwh": 11.5,
+          "freeMin": 240,
+          "overtimeRateMin": 1.5
+        },
+        "DC": {
+          "priceKwh": 15,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 17.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        }
+      }
+    },
+    "networkOverrides": {
+      "PRE": {
+        "AC": {
+          "priceKwh": 10.2,
+          "freeMin": 180,
+          "overtimeRateMin": 0.8
+        },
+        "DC": {
+          "priceKwh": 14.2,
+          "freeMin": 60,
+          "overtimeRateMin": 1.2
+        },
+        "UFC": {
+          "priceKwh": 16.5,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      },
+      "CEZ": {
+        "AC": {
+          "priceKwh": 11,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 15.5,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 18,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "EON": {
+        "AC": {
+          "priceKwh": 11.8,
+          "freeMin": 180,
+          "overtimeRateMin": 1.5
+        },
+        "DC": {
+          "priceKwh": 15.8,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 18.5,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "IONITY": {
+        "AC": {
+          "priceKwh": 19.8,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 19.8,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.8,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "TESLA": {
+        "AC": {
+          "priceKwh": 14.5,
+          "freeMin": 60,
+          "overtimeRateMin": 10
+        },
+        "DC": {
+          "priceKwh": 14.5,
+          "freeMin": 60,
+          "overtimeRateMin": 10
+        },
+        "UFC": {
+          "priceKwh": 14.5,
+          "freeMin": 60,
+          "overtimeRateMin": 10
+        }
+      },
+      "ZSE": {
+        "AC": {
+          "priceKwh": 10.8,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 15.2,
+          "freeMin": 60,
+          "overtimeRateMin": 1.5
+        },
+        "UFC": {
+          "priceKwh": 17.9,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "tariffs": [
+      {
+        "id": "standard",
+        "name": "Electroverse Standard (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "activeTariffId": "standard",
+    "isActive": true,
+    "enabled": true,
+    "activeTariffName": "Electroverse Standard (0 Kč/mes.)",
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+nabijeni@gmail.com",
+    "discountPercent": 0,
+    "statusNote": "Prihlásený účet: radoslav.kalach+nabijeni@gmail.com (Electroverse Štandard (0 Kč/mes.))"
+  },
+  {
+    "id": "eon_drive",
+    "name": "E.ON Drive CZ",
+    "provider": "E.ON",
+    "icon": "🔴",
+    "color": "#d32f2f",
+    "description": "Cenník E.ON Drive ČR. Výhodné na staniciach E.ON a partneroch.",
+    "isDefaultActive": true,
+    "availableTariffs": [
+      {
+        "id": "registered",
+        "name": "Registrovaný (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "standard",
+        "name": "Standard (100 Kč/mes.)",
+        "monthlyFeeCzk": 100
+      },
+      {
+        "id": "premium",
+        "name": "Premium (300 Kč/mes.)",
+        "monthlyFeeCzk": 300
+      }
+    ],
+    "selectedTariff": "registered",
+    "rates": {
+      "registered": {
+        "AC": {
+          "priceKwh": 10.5,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 13.5,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 16.5,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "standard": {
+        "AC": {
+          "priceKwh": 9.5,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 12.5,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 15.5,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "premium": {
+        "AC": {
+          "priceKwh": 7.9,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 10.9,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 13.9,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "CEZ": {
+        "AC": {
+          "priceKwh": 13.5,
+          "freeMin": 480,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 17.5,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 19.5,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "PRE": {
+        "AC": {
+          "priceKwh": 12.5,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 17.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 19.5,
+          "freeMin": 30,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 15.5,
+        "freeMin": 480,
+        "overtimeRateMin": 3
+      },
+      "DC": {
+        "priceKwh": 18.5,
+        "freeMin": 90,
+        "overtimeRateMin": 4
+      },
+      "UFC": {
+        "priceKwh": 21.5,
+        "freeMin": 45,
+        "overtimeRateMin": 4
+      }
+    },
+    "tariffs": [
+      {
+        "id": "registered",
+        "name": "Registrovaný (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "activeTariffId": "registered",
+    "isActive": true,
+    "enabled": true,
+    "activeTariffName": "Registrovaný (0 Kč/mes.)",
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: radoslav.kalach+dobijeni@gmail.com (E.ON Registrovaný (0 Kč/mes.))",
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+dobijeni@gmail.com",
+    "discountPercent": 0
+  },
+  {
+    "id": "zse_drive",
+    "name": "ZSE Drive SK",
+    "provider": "ZSE Drive",
+    "icon": "🟢",
+    "color": "#2e7d32",
+    "description": "Najväčšia sieť na Slovensku s roamingom v ČR a celej Európe.",
+    "isDefaultActive": true,
+    "availableTariffs": [
+      {
+        "id": "eco",
+        "name": "ZSE Eco (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "partner",
+        "name": "ZSE Partner (9 €/mes. ~220 Kč)",
+        "monthlyFeeCzk": 220
+      }
+    ],
+    "selectedTariff": "eco",
+    "rates": {
+      "eco": {
+        "AC": {
+          "priceKwh": 9.8,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 14.8,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 17.3,
+          "freeMin": 45,
+          "overtimeRateMin": 3
+        }
+      },
+      "partner": {
+        "AC": {
+          "priceKwh": 7.3,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 12.3,
+          "freeMin": 90,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 14.8,
+          "freeMin": 45,
+          "overtimeRateMin": 3
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "CEZ": {
+        "AC": {
+          "priceKwh": 12.5,
+          "freeMin": 180,
+          "overtimeRateMin": 1.5
+        },
+        "DC": {
+          "priceKwh": 17.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.5,
+          "freeMin": 30,
+          "overtimeRateMin": 3
+        }
+      },
+      "PRE": {
+        "AC": {
+          "priceKwh": 12.5,
+          "freeMin": 180,
+          "overtimeRateMin": 1.5
+        },
+        "DC": {
+          "priceKwh": 17.5,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.5,
+          "freeMin": 30,
+          "overtimeRateMin": 3
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 14.5,
+        "freeMin": 180,
+        "overtimeRateMin": 2
+      },
+      "DC": {
+        "priceKwh": 18.9,
+        "freeMin": 60,
+        "overtimeRateMin": 3
+      },
+      "UFC": {
+        "priceKwh": 21.9,
+        "freeMin": 30,
+        "overtimeRateMin": 3
+      }
+    },
+    "tariffs": [
+      {
+        "id": "eco",
+        "name": "ZSE Eco (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "partner",
+        "name": "ZSE Partner (9 €/mes. ~220 Kč)",
+        "monthlyFeeCzk": 220
+      }
+    ],
+    "activeTariffId": "eco",
+    "isActive": true,
+    "enabled": true,
+    "activeTariffName": "ZSE Eco (0 €/mes.)",
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: radoslav.kalach+dobijeni@gmail.com (ZSE Eco (0 €/mes.))",
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+dobijeni@gmail.com",
+    "discountPercent": 0
+  },
+  {
+    "id": "lidl_plus",
+    "name": "Lidl Plus / eCharge",
+    "provider": "Schwarz / Lidl",
+    "icon": "🛒",
+    "color": "#0050aa",
+    "description": "Oficiálny cenník a zľavové kupóny Lidl Plus (Schwarz eMobility SDK zistené z aplikácie).",
+    "isDefaultActive": true,
+    "enabled": true,
+    "isActive": true,
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: kalachr@volny.cz (Lidl Plus Štandard (0 Kč/mes.))",
+    "availableTariffs": [
+      {
+        "id": "standard",
+        "name": "Lidl Plus Štandard (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "coupon_discount",
+        "name": "Lidl Plus s kupónom (-20%)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "selectedTariff": "standard",
+    "rates": {
+      "standard": {
+        "AC": {
+          "priceKwh": 7,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 10,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 12,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "coupon_discount": {
+        "AC": {
+          "priceKwh": 5.6,
+          "freeMin": 60,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 8,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 9.6,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      }
+    },
+    "hasUserLogin": true,
+    "tariffs": [
+      {
+        "id": "standard",
+        "name": "Lidl Plus Štandard (0 Kč/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "coupon_discount",
+        "name": "Lidl Plus s kupónom (-20%)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "activeTariffId": "standard",
+    "activeTariffName": "Lidl Plus Štandard (0 Kč/mes.)",
+    "userEmail": "kalachr@volny.cz",
+    "discountPercent": 0
+  },
+  {
+    "id": "oeamtc_epower",
+    "name": "ÖAMTC ePower",
+    "provider": "ÖAMTC",
+    "icon": "🟡",
+    "color": "#fbc02d",
+    "description": "Rakúska sieť ÖAMTC ePower pre členov autoklubu so zvýhodnenými sadzbami.",
+    "isDefaultActive": true,
+    "enabled": true,
+    "isActive": true,
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: radoslav.kalach+dobijeni@gmail.com (ÖAMTC Člen Klubu (0 €/mes.))",
+    "availableTariffs": [
+      {
+        "id": "member",
+        "name": "ÖAMTC Člen Klubu (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "non_member",
+        "name": "ÖAMTC Nečlen (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "selectedTariff": "member",
+    "rates": {
+      "member": {
+        "AC": {
+          "priceKwh": 9.2,
+          "freeMin": 180,
+          "overtimeRateMin": 1
+        },
+        "DC": {
+          "priceKwh": 12.8,
+          "freeMin": 60,
+          "overtimeRateMin": 1.5
+        },
+        "UFC": {
+          "priceKwh": 14.8,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        }
+      },
+      "non_member": {
+        "AC": {
+          "priceKwh": 11.5,
+          "freeMin": 120,
+          "overtimeRateMin": 1.5
+        },
+        "DC": {
+          "priceKwh": 15.5,
+          "freeMin": 45,
+          "overtimeRateMin": 2
+        },
+        "UFC": {
+          "priceKwh": 17.5,
+          "freeMin": 30,
+          "overtimeRateMin": 2.5
+        }
+      }
+    },
+    "hasUserLogin": true,
+    "tariffs": [
+      {
+        "id": "member",
+        "name": "ÖAMTC Člen Klubu (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "non_member",
+        "name": "ÖAMTC Nečlen (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "activeTariffId": "member",
+    "activeTariffName": "ÖAMTC Člen Klubu (0 €/mes.)",
+    "userEmail": "radoslav.kalach+dobijeni@gmail.com",
+    "discountPercent": 0
+  },
+  {
+    "id": "enbw_mobility",
+    "name": "EnBW mobility+",
+    "provider": "EnBW",
+    "icon": "⚡",
+    "color": "#004b87",
+    "description": "Oficiálny cenník EnBW mobility+ (Ladetarif S, M, L). EnBW HyperNetz pokrýva tisíce staníc v celej Európe vrátane ČEZ, PRE, E.ON a Ionity.",
+    "isDefaultActive": true,
+    "enabled": true,
+    "isActive": true,
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: radoslav.kalach+dobijeni@gmail.com (EnBW Ladetarif S (0 €/mes.))",
+    "availableTariffs": [
+      {
+        "id": "tarif_s",
+        "name": "EnBW Ladetarif S (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "tarif_m",
+        "name": "EnBW Ladetarif M (5.99 €/mes.)",
+        "monthlyFeeCzk": 150
+      },
+      {
+        "id": "tarif_l",
+        "name": "EnBW Ladetarif L (17.99 €/mes.)",
+        "monthlyFeeCzk": 450
+      }
+    ],
+    "selectedTariff": "tarif_s",
+    "rates": {
+      "tarif_s": {
+        "AC": {
+          "priceKwh": 14.75,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 14.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 14.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "tarif_m": {
+        "AC": {
+          "priceKwh": 12.25,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 12.25,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 12.25,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "tarif_l": {
+        "AC": {
+          "priceKwh": 9.75,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 9.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 9.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "CEZ": {
+        "AC": {
+          "priceKwh": 19.75,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "PRE": {
+        "AC": {
+          "priceKwh": 19.75,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "EON": {
+        "AC": {
+          "priceKwh": 19.75,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 19.75,
+          "freeMin": 45,
+          "overtimeRateMin": 2.5
+        }
+      },
+      "IONITY": {
+        "AC": {
+          "priceKwh": 22.25,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 22.25,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        },
+        "UFC": {
+          "priceKwh": 22.25,
+          "freeMin": 60,
+          "overtimeRateMin": 2.5
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 19.75,
+        "freeMin": 240,
+        "overtimeRateMin": 2.5
+      },
+      "DC": {
+        "priceKwh": 19.75,
+        "freeMin": 45,
+        "overtimeRateMin": 2.5
+      },
+      "UFC": {
+        "priceKwh": 19.75,
+        "freeMin": 45,
+        "overtimeRateMin": 2.5
+      }
+    },
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+dobijeni@gmail.com",
+    "activeTariffId": "tarif_s",
+    "discountPercent": 0,
+    "tariffs": [
+      {
+        "id": "tarif_s",
+        "name": "EnBW Ladetarif S (0 €/mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "tarif_m",
+        "name": "EnBW Ladetarif M (5.99 €/mes.)",
+        "monthlyFeeCzk": 150
+      },
+      {
+        "id": "tarif_l",
+        "name": "EnBW Ladetarif L (17.99 €/mes.)",
+        "monthlyFeeCzk": 450
+      }
+    ],
+    "activeTariffName": "EnBW Ladetarif S (0 €/mes.)"
+  },
+  {
+    "id": "tesla_supercharger",
+    "name": "Tesla Supercharger",
+    "provider": "Tesla",
+    "icon": "⚡",
+    "color": "#e82127",
+    "description": "Oficiálny cenník Tesla Supercharger pre majiteľov Tesla vozidiel a predplatiteľov Supercharger členstva v sieti Tesla.",
+    "isDefaultActive": true,
+    "enabled": true,
+    "isActive": true,
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Prihlásený účet: radoslav.kalach+tesla@gmail.com (Tesla Majiteľ / Člen Supercharger (8.90 Kč/kWh))",
+    "availableTariffs": [
+      {
+        "id": "tesla_member",
+        "name": "Tesla Majiteľ / Člen (8.90 Kč/kWh)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "non_tesla",
+        "name": "Iné vozidlo bez členstva (13.50 Kč/kWh)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "selectedTariff": "tesla_member",
+    "rates": {
+      "tesla_member": {
+        "AC": {
+          "priceKwh": 8.9,
+          "freeMin": 60,
+          "overtimeRateMin": 10
+        },
+        "DC": {
+          "priceKwh": 8.9,
+          "freeMin": 45,
+          "overtimeRateMin": 10
+        },
+        "UFC": {
+          "priceKwh": 8.9,
+          "freeMin": 30,
+          "overtimeRateMin": 20
+        }
+      },
+      "non_tesla": {
+        "AC": {
+          "priceKwh": 12.5,
+          "freeMin": 60,
+          "overtimeRateMin": 10
+        },
+        "DC": {
+          "priceKwh": 13.5,
+          "freeMin": 45,
+          "overtimeRateMin": 10
+        },
+        "UFC": {
+          "priceKwh": 14.5,
+          "freeMin": 30,
+          "overtimeRateMin": 20
+        }
+      }
+    },
+    "tariffs": [
+      {
+        "id": "tesla_member",
+        "name": "Tesla Majiteľ / Člen (8.90 Kč/kWh)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "non_tesla",
+        "name": "Iné vozidlo bez členstva (13.50 Kč/kWh)",
+        "monthlyFeeCzk": 0
+      }
+    ],
+    "activeTariffId": "tesla_member",
+    "activeTariffName": "Tesla Majiteľ / Člen (8.90 Kč/kWh)",
+    "hasUserLogin": true,
+    "userEmail": "radoslav.kalach+tesla@gmail.com",
+    "discountPercent": 0
+  },
+  {
+    "id": "omv_emotion",
+    "name": "OMV eMotion",
+    "provider": "OMV",
+    "icon": "🔵",
+    "color": "#005b9f",
+    "description": "Oficiálny cenník OMV eMotion (be.ENERGISED platforma od has-to-be). Sieť HPC a rýchlonabíjačiek OMV v Rakúsku, ČR a SR s roamingom.",
+    "isDefaultActive": true,
+    "enabled": true,
+    "isActive": true,
+    "onlineImplemented": true,
+    "unimplemented": false,
+    "statusNote": "Online tarify OMV eMotion (Štandard / Direct Ad-Hoc / Business)",
+    "availableTariffs": [
+      {
+        "id": "standard",
+        "name": "OMV eMotion Štandard (0 Kč / 0 € mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "ad_hoc",
+        "name": "OMV eMotion Direct / Ad-hoc (bez registrácie)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "business",
+        "name": "OMV eMotion Firemný / Business (150 Kč/mes.)",
+        "monthlyFeeCzk": 150
+      }
+    ],
+    "selectedTariff": "standard",
+    "rates": {
+      "standard": {
+        "AC": {
+          "priceKwh": 11.9,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 16.9,
+          "freeMin": 90,
+          "overtimeRateMin": 5
+        },
+        "UFC": {
+          "priceKwh": 19.9,
+          "freeMin": 60,
+          "overtimeRateMin": 5
+        }
+      },
+      "ad_hoc": {
+        "AC": {
+          "priceKwh": 13.9,
+          "freeMin": 240,
+          "overtimeRateMin": 3
+        },
+        "DC": {
+          "priceKwh": 18.9,
+          "freeMin": 90,
+          "overtimeRateMin": 6
+        },
+        "UFC": {
+          "priceKwh": 21.9,
+          "freeMin": 60,
+          "overtimeRateMin": 6
+        }
+      },
+      "business": {
+        "AC": {
+          "priceKwh": 10.9,
+          "freeMin": 240,
+          "overtimeRateMin": 2
+        },
+        "DC": {
+          "priceKwh": 15.4,
+          "freeMin": 90,
+          "overtimeRateMin": 4
+        },
+        "UFC": {
+          "priceKwh": 17.9,
+          "freeMin": 60,
+          "overtimeRateMin": 4
+        }
+      }
+    },
+    "roamingRatesCz": {
+      "CEZ": {
+        "AC": {
+          "priceKwh": 12.9,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 17.9,
+          "freeMin": 90,
+          "overtimeRateMin": 5
+        },
+        "UFC": {
+          "priceKwh": 20.9,
+          "freeMin": 60,
+          "overtimeRateMin": 5
+        }
+      },
+      "PRE": {
+        "AC": {
+          "priceKwh": 12.9,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 17.9,
+          "freeMin": 90,
+          "overtimeRateMin": 5
+        },
+        "UFC": {
+          "priceKwh": 20.9,
+          "freeMin": 60,
+          "overtimeRateMin": 5
+        }
+      },
+      "EON": {
+        "AC": {
+          "priceKwh": 12.9,
+          "freeMin": 240,
+          "overtimeRateMin": 2.5
+        },
+        "DC": {
+          "priceKwh": 17.9,
+          "freeMin": 90,
+          "overtimeRateMin": 5
+        },
+        "UFC": {
+          "priceKwh": 20.9,
+          "freeMin": 60,
+          "overtimeRateMin": 5
+        }
+      },
+      "IONITY": {
+        "AC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 3
+        },
+        "DC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 3
+        },
+        "UFC": {
+          "priceKwh": 23.9,
+          "freeMin": 60,
+          "overtimeRateMin": 3
+        }
+      }
+    },
+    "roamingRatesEu": {
+      "AC": {
+        "priceKwh": 14.5,
+        "freeMin": 240,
+        "overtimeRateMin": 2.5
+      },
+      "DC": {
+        "priceKwh": 18.5,
+        "freeMin": 90,
+        "overtimeRateMin": 5
+      },
+      "UFC": {
+        "priceKwh": 21.5,
+        "freeMin": 60,
+        "overtimeRateMin": 5
+      }
+    },
+    "tariffs": [
+      {
+        "id": "standard",
+        "name": "OMV eMotion Štandard (0 Kč / 0 € mes.)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "ad_hoc",
+        "name": "OMV eMotion Direct / Ad-hoc (bez registrácie)",
+        "monthlyFeeCzk": 0
+      },
+      {
+        "id": "business",
+        "name": "OMV eMotion Firemný / Business (150 Kč/mes.)",
+        "monthlyFeeCzk": 150
+      }
+    ],
+    "activeTariffId": "standard",
+    "activeTariffName": "OMV eMotion Štandard (0 Kč / 0 € mes.)"
+  }
+]

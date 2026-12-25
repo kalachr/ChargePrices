@@ -1,0 +1,26 @@
+# ==============================================================================
+# Fail2ban Jail Configuration for Charging EV Cars
+# Súbor: /etc/fail2ban/jail.d/ev-charging.local
+# ==============================================================================
+# Inštalácia:
+# 1. sudo cp nginx/fail2ban-filter.conf /etc/fail2ban/filter.d/ev-charging-auth.conf
+# 2. sudo cp nginx/fail2ban-jail.local /etc/fail2ban/jail.d/ev-charging.local
+# 3. sudo systemctl restart fail2ban
+# 4. Kontrola stavu: sudo fail2ban-client status ev-charging-auth
+# ==============================================================================
+
+[ev-charging-auth]
+enabled  = true
+port     = http,https
+filter   = ev-charging-auth
+logpath  = /var/log/nginx/ev_charging_access.log
+backend  = auto
+
+# Počet neúspešných pokusov pred zablokovaním IP adresy (napr. 5 pokusov)
+maxretry = 5
+
+# Časové okno, počas ktorého sa počítajú neúspešné pokusy (600 sekúnd = 10 minút)
+findtime = 600
+
+# Doba zablokovania IP adresy (3600 sekúnd = 1 hodina; pri opakovaných útokoch možné nastaviť 86400 = 24 hodín)
+bantime  = 3600

@@ -1,0 +1,36 @@
+{
+  "name": "ev-charging-hub",
+  "version": "1.0.0",
+  "description": "EV Charging Price Optimizer, AI PDF Pricelist Agent, Map & Offline-First PWA for Web, Android, iOS & Tesla (Raspberry Pi Docker ready)",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/runWithEnv.js src/server.js",
+    "dev": "node --watch --watch-path=src --watch-path=public --watch-path=data src/runWithEnv.js src/server.js",
+    "watch": "node --watch --watch-path=src --watch-path=public --watch-path=data src/runWithEnv.js src/server.js",
+    "restart": "node scripts/restart-server.js",
+    "restart:watch": "node scripts/restart-server.js --watch",
+    "restart:daemon": "node scripts/restart-server.js --daemon",
+    "stop": "node scripts/restart-server.js --stop",
+    "test": "node src/runWithEnv.js test/verify.js",
+    "test:provider": "node src/runWithEnv.js test/testProvider.js",
+    "test:providers": "node src/runWithEnv.js test/testProvider.js all",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down"
+  },
+  "dependencies": {},
+  "keywords": [
+    "ev",
+    "charging",
+    "pricelist",
+    "ollama",
+    "ai-agent",
+    "raspberry-pi",
+    "docker",
+    "tesla",
+    "pwa"
+  ],
+  "license": "MIT"
+}

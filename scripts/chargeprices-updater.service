@@ -1,0 +1,12 @@
+[Unit]
+Description=ChargePrices Auto-Updater Service
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/ChargePrices
+ExecStart=/bin/bash /home/pi/ChargePrices/scripts/auto-update.sh
+StandardOutput=journal
+StandardError=journal

@@ -1,0 +1,42 @@
+services:
+  ev-charging-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ev-charging-app
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      - NODE_ENV=production
+      - PORT=3003
+      # Point to Ollama running on the Raspberry Pi host, LAN IP, or the ollama container below
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://ollama:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-llama3.2:3b}
+      - JWT_SECRET=${JWT_SECRET:-}
+      - ADMIN_INITIAL_PASSWORD=${ADMIN_INITIAL_PASSWORD:-AdminEv2026!}
+      - DRIVER_INITIAL_PASSWORD=${DRIVER_INITIAL_PASSWORD:-DriverEv2026!}
+      - CHARGINGEV_INITIAL_PASSWORD=${CHARGINGEV_INITIAL_PASSWORD:-ChargingEv2026!}
+      - OCM_API_KEY=${OCM_API_KEY:-}
+      - TOMTOM_API_KEY=${TOMTOM_API_KEY:-}
+      - HERE_API_KEY=${HERE_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - ./tmp:/app/tmp
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - ollama
+
+  # Local LLM service for Raspberry Pi 4/5 (ARM64) or x86_64
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ev-charging-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+volumes:
+  ollama_data:

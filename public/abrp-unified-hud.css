@@ -1,0 +1,982 @@
+/* ==========================================================================
+   Unified Single-Window ABRP + EV Charging Price Companion HUD (Zero Iframe)
+   ========================================================================== */
+
+body.ev-split-mode #root {
+  width: calc(100vw - 315px) !important;
+  max-width: calc(100vw - 315px) !important;
+  flex: 0 0 calc(100vw - 315px) !important;
+  transition: width 0.15s ease;
+}
+
+body.ev-split-mode.ev-hud-minimized #root {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  flex: 0 0 100vw !important;
+}
+
+#evUnifiedHud {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  width: 315px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 28px);
+  z-index: 999999;
+  background: rgba(11, 17, 32, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 14px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.72), 0 0 16px rgba(14, 165, 233, 0.22);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.ev-split-mode #evUnifiedHud {
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: 0 !important;
+  width: 315px !important;
+  max-width: 315px !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  border-radius: 0 !important;
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+#evUnifiedHud.ev-hidden {
+  display: none !important;
+}
+
+#evUnifiedHud * {
+  box-sizing: border-box;
+}
+
+.evu-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  cursor: move;
+  user-select: none;
+}
+
+.evu-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.evu-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #38bdf8;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.evu-badge-pill {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.evu-hdr-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.evu-hdr-btns .evu-btn {
+  padding: 3px 6px;
+  font-size: 11px;
+  min-width: 26px;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.evu-user-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 10.5px;
+}
+
+.evu-btn {
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f1f5f9;
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.evu-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.evu-btn-primary {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.evu-btn-primary:hover {
+  background: #0369a1;
+}
+
+.evu-user-pill {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.evu-btn-outline {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
+.evu-btn-outline:hover {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.evu-actions-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.evu-btn-danger {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.evu-auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 12px;
+  background: rgba(16, 185, 129, 0.1);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 11.5px;
+}
+
+.evu-auth-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  flex-shrink: 0;
+}
+
+.evu-auth-dot.syncing {
+  background: #eab308;
+  box-shadow: 0 0 8px #eab308;
+}
+
+.evu-body {
+  padding: 10px 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.evu-search-row {
+  display: flex;
+  gap: 6px;
+  position: relative;
+}
+
+.evu-input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.evu-input:focus {
+  border-color: #38bdf8;
+}
+
+.evu-dropdown {
+  background: rgba(15, 23, 42, 0.98);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 11.5px;
+}
+
+.evu-dropdown-item {
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+}
+
+.evu-dropdown-item:hover {
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.evu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.evu-chip {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.evu-chip:hover {
+  background: rgba(56, 189, 248, 0.2);
+  color: #fff;
+}
+
+.evu-chip.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+}
+
+.evu-station-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.evu-st-name {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.evu-st-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.evu-winner {
+  border-radius: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  background: linear-gradient(135deg, rgba(22, 163, 74, 0.2), rgba(6, 78, 59, 0.35));
+}
+
+.evu-winner.tier-yellow {
+  border-color: rgba(234, 179, 8, 0.5);
+  background: linear-gradient(135deg, rgba(202, 138, 4, 0.2), rgba(113, 63, 18, 0.35));
+}
+
+.evu-winner.tier-red {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(127, 29, 29, 0.35));
+}
+
+.evu-winner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.evu-winner-card {
+  font-weight: 800;
+  font-size: 13px;
+  color: #4ade80;
+}
+
+.evu-winner.tier-yellow .evu-winner-card { color: #facc15; }
+.evu-winner.tier-red .evu-winner-card { color: #f87171; }
+
+.evu-winner-price {
+  font-size: 21px;
+  font-weight: 800;
+  color: #fff;
+  margin: 2px 0;
+}
+
+.evu-tier-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.evu-tier-green { background: #14532d; color: #86efac; }
+.evu-tier-yellow { background: #713f12; color: #fde047; }
+.evu-tier-red { background: #7f1d1d; color: #fca5a5; }
+.evu-tier-gray { background: #334155; color: #94a3b8; }
+
+.evu-sim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.evu-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.evu-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.evu-pill.active {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #fff;
+}
+
+.evu-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.evu-table th {
+  text-align: left;
+  color: #94a3b8;
+  padding: 4px 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.evu-table td {
+  padding: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.evu-table tr.evu-row-tier-green {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-left: 3px solid #10b981;
+}
+
+.evu-table tr.evu-row-tier-yellow {
+  background: rgba(234, 179, 8, 0.12) !important;
+  border-left: 3px solid #eab308;
+}
+
+.evu-table tr.evu-row-tier-red {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-left: 3px solid #ef4444;
+}
+
+.evu-table tr.evu-row-tier-gray {
+  background: rgba(100, 116, 139, 0.08) !important;
+  border-left: 3px solid #64748b;
+  opacity: 0.65;
+}
+
+.evu-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+#evUnifiedMiniPill {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+  left: auto;
+  z-index: 999991;
+  width: 315px;
+  max-width: calc(100vw - 24px);
+  background: rgba(11, 17, 32, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #f8fafc;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11.5px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#evUnifiedMiniPill.visible {
+  display: flex !important;
+}
+
+/* Modal styles for Favorites popup */
+.ev-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ev-modal-content {
+  width: 520px;
+  max-width: 95vw;
+  max-height: 85vh;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f8fafc;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.ev-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.98));
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.ev-modal-body {
+  padding: 14px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ev-fav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9px;
+  transition: background 0.15s ease;
+}
+
+.ev-fav-item:hover {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.ev-modal-large {
+  width: 660px;
+  max-width: 96vw;
+  max-height: 90vh;
+}
+
+.ev-prov-card {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.ev-prov-card.connected {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(16, 185, 129, 0.08);
+}
+.ev-prov-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.ev-prov-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #f8fafc;
+}
+.ev-prov-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.ev-prov-badge.connected {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+}
+.ev-prov-badge.disconnected {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.ev-prov-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+}
+.ev-prov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ev-prov-label {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.ev-prov-input, .ev-prov-select {
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+.ev-prov-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.ev-prov-actions .btn-provider-reset-cache {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cbd5e1;
+  transition: all 0.15s ease;
+}
+.ev-prov-actions .btn-provider-reset-cache:hover {
+  background: rgba(234, 179, 8, 0.16);
+  border-color: rgba(234, 179, 8, 0.5);
+  color: #fef08a;
+}
+
+/* ==========================================================================
+   Map Price Tags & Colored Badges (Overlaid on ABRP Mapbox Canvas)
+   ========================================================================== */
+
+.ev-abrp-price-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+}
+
+.ev-map-price-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  user-select: none;
+  transform: translate(-50%, -100%);
+  margin-top: -30px; /* sit right above station icon */
+  transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.15s ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-sizing: border-box;
+}
+
+.ev-map-price-pin.tier-green {
+  background: linear-gradient(135deg, rgba(20, 83, 45, 0.94), rgba(6, 78, 59, 0.98));
+  border: 1.5px solid #22c55e;
+  color: #86efac;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 12px rgba(34, 197, 94, 0.45);
+}
+
+.ev-map-price-pin.tier-yellow {
+  background: linear-gradient(135deg, rgba(113, 63, 18, 0.94), rgba(69, 26, 3, 0.98));
+  border: 1.5px solid #eab308;
+  color: #fde047;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 12px rgba(234, 179, 8, 0.45);
+}
+
+.ev-map-price-pin.tier-red {
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.94), rgba(69, 10, 10, 0.98));
+  border: 1.5px solid #ef4444;
+  color: #fca5a5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 12px rgba(239, 68, 68, 0.45);
+}
+
+.ev-map-price-pin:hover {
+  transform: translate(-50%, -100%) scale(1.12);
+  z-index: 100;
+}
+
+.ev-map-price-pin.selected {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 22px #38bdf8;
+  border-color: #38bdf8;
+  transform: translate(-50%, -100%) scale(1.22);
+  z-index: 110;
+}
+
+.ev-map-price-pin .pin-tier-dot {
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ev-map-price-pin .pin-price-val {
+  letter-spacing: -0.2px;
+}
+
+.ev-map-price-pin .pin-op-badge {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-weight: 700;
+}
+
+.ev-map-price-pin .pin-idle-badge {
+  font-size: 8.5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #f1f5f9;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.ev-map-price-pin .pin-idle-badge.unlimited {
+  background: rgba(34, 197, 94, 0.28);
+  border-color: rgba(34, 197, 94, 0.8);
+  color: #86efac;
+}
+
+.evu-chip-unlimited {
+  border-color: rgba(34, 197, 94, 0.4) !important;
+  color: #86efac !important;
+}
+
+.evu-chip-unlimited:hover {
+  background: rgba(34, 197, 94, 0.2) !important;
+  border-color: rgba(34, 197, 94, 0.7) !important;
+}
+
+.evu-chip-unlimited.active {
+  background: #15803d !important;
+  border-color: #22c55e !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+}
+
+.ev-map-price-pin .pin-speed-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.ev-map-price-pin .pin-speed-sep {
+  opacity: 0.55;
+  margin: 0 1px;
+}
+
+.ev-map-price-pin .pin-curr-unit {
+  font-size: 9.5px;
+  opacity: 0.85;
+}
+
+/* Multi-speed breakdown in HUD detail */
+.evu-speed-breakdown {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.evu-speed-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+/* Missing in ABRP Pinpoint Marker styles */
+.ev-map-price-pin.ev-missing-abrp-pin {
+  border-style: dashed;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75), 0 0 10px rgba(245, 158, 11, 0.55);
+}
+
+.ev-map-price-pin.ev-missing-abrp-pin::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 7px solid #f59e0b;
+}
+
+.ev-map-price-pin.ev-missing-abrp-pin::before {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 5px #f59e0b;
+}
+
+.ev-map-price-pin .pin-missing-badge {
+  font-size: 8.5px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.8);
+  color: #fef08a;
+  font-weight: 800;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.evu-badge-missing {
+  background: rgba(245, 158, 11, 0.22) !important;
+  color: #fde68a !important;
+  border: 1px solid rgba(245, 158, 11, 0.6) !important;
+}
+
+.evu-missing-notice {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 7px;
+  padding: 6px 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #fde68a;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.evu-speed-pill.tier-green {
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.evu-speed-pill.tier-yellow {
+  border-color: #eab308;
+  color: #fde047;
+}
+
+.evu-speed-pill.tier-red {
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+.evu-speed-pill .speed-pill-kw {
+  font-weight: 700;
+}
+
+.evu-speed-pill .speed-pill-price {
+  font-weight: 800;
+}
+
+.evu-speed-pill .speed-pill-card {
+  opacity: 0.75;
+  font-size: 10px;
+}
+
+/* Informational warning banner for failed price downloads from apps / providers */
+.evu-provider-warning-banner {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.22) 0%, rgba(180, 83, 9, 0.15) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 6px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #fef3c7;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  animation: evuFadeIn 0.25s ease-out;
+}
+
+.evu-provider-warning-banner.error-critical {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.22) 0%, rgba(153, 27, 27, 0.15) 100%);
+  border-color: rgba(239, 68, 68, 0.55);
+  border-left-color: #ef4444;
+  color: #fee2e2;
+}
+
+.evu-pwb-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.evu-pwb-title {
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.evu-pwb-close {
+  background: none;
+  border: none;
+  color: rgba(254, 243, 199, 0.7);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+}
+
+.evu-pwb-close:hover {
+  color: #fff;
+}
+
+.evu-pwb-message {
+  font-size: 11px;
+  opacity: 0.92;
+}
+
+.evu-pwb-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.evu-pwb-btn {
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fef08a;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+
+.evu-pwb-btn:hover {
+  background: rgba(245, 158, 11, 0.45);
+  color: #ffffff;
+}
+
+.evu-pwb-btn.btn-retry {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.evu-pwb-btn.btn-retry:hover {
+  background: rgba(56, 189, 248, 0.4);
+  color: #ffffff;
+}

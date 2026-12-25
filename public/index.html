@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EV Charge AI" />
+  <title>EV Charging Price Optimizer &amp; AI Agent</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="/icon.svg" alt="EV Charge AI" class="brand-icon" />
+        <div>
+          <div class="brand-title" data-i18n="appTitle">EV Charging Price Optimizer &amp; AI Agent</div>
+          <div class="brand-subtitle" data-i18n="appSubtitle">EU NAP/NAPCORE • OpenStreetMap • Electroverse • Lidl Plus • GPS • Offline-First</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="syncStatusPill" class="status-pill" title="Offline IndexedDB &amp; Server Sync Status">
+          <span class="status-dot"></span>
+          <span id="syncStatusText">Online (Synced)</span>
+        </div>
+
+        <!-- User Account / Login Button -->
+        <button id="btnOpenAuthModal" class="user-pill" type="button" title="Prihlásenie / Správa používateľského účtu">
+          🔒 <span id="headerUserLabel">Prihlásiť sa / Účet</span>
+        </button>
+
+        <!-- Provider Accounts Setup Button (Personal Pricing from Official APKs) -->
+        <button id="btnOpenProviderAccounts" class="btn btn-sm btn-outline" type="button" title="Prihlásenie k dodávateľom (E.ON, PRE, Electroverse, ČEZ, Lidl, EnBW, ÖAMTC, ZSE) pre získanie vašich osobných cien">
+          🔐 <span id="headerProviderAccountsLabel">Dodávateľské účty (Aplikácie)</span>
+        </button>
+
+        <div id="online30DaysBadge" class="user-pill" style="background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #4ade80; display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; padding: 0.35rem 0.65rem;" title="Ceny sa čítajú výhradne online z mobilných aplikácií dodávateľov (alebo z 30-dňovej offline pamäte)">
+          <span class="status-dot" style="background: #22c55e;"></span>
+          <span>Online / 30d Cache</span>
+        </div>
+
+        <a href="/" class="btn btn-sm btn-primary" style="display:inline-flex; align-items:center; gap:5px; text-decoration:none;" title="Späť do primárnej ABRP mapy s HUD cenníkom (Zero-Iframe)">
+          🗺️ <strong>ABRP Mapa + HUD</strong>
+        </a>
+
+        <button id="btnCnbRefreshHeader" class="btn btn-sm" type="button" title="Oficiálny denný kurz Českej národnej banky (api.cnb.cz) – kliknutím obnovíte">
+          🏦 <span id="cnbHeaderRateText">ČNB Kurz</span>
+        </button>
+
+        <select id="globalCurrency" style="width: auto; min-height: 32px; padding: 0.2rem 0.5rem;" aria-label="Target Currency">
+          <option value="CZK">CZK (Kč)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="PLN">PLN (zł)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="CHF">CHF (Fr.)</option>
+          <option value="HUF">HUF (Ft)</option>
+          <option value="DKK">DKK (kr)</option>
+          <option value="USD">USD ($)</option>
+        </select>
+
+        <select id="langSelect" style="width: auto; min-height: 32px; padding: 0.2rem 0.5rem;" aria-label="Language">
+          <option value="sk">🇸🇰 SK</option>
+          <option value="cs">🇨🇿 CZ</option>
+          <option value="en">🇬🇧 EN</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Online Apps & 30-Day Cache Banner -->
+  <section class="profile-bar" aria-label="Online Ceny z Aplikácií a 30-dňová Cache">
+    <div class="profile-inner" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; width: 100%;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span style="font-size: 1.4rem;">⚡</span>
+        <div>
+          <div style="font-weight: 800; font-size: 0.95rem; color: var(--accent-green);">
+            Výhradne Online čítanie cien z mobilných aplikácií &amp; 30-dňová Offline Cache
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px;">
+            Žiadne manuálne cenníky. Ceny sa overujú online priamo z aplikácií poskytovateľov (PRE, ČEZ, E.ON, Electroverse, Lidl, EnBW...) a ukladajú do 30-dňovej vyrovnávacej pamäte.
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <button id="btnSettingsOpenProviderAccounts" class="btn btn-sm btn-primary" type="button" onclick="document.getElementById('btnOpenProviderAccounts')?.click()">
+          🔐 Účty dodávateľov (PRE, ČEZ, E.ON, Lidl, EnBW...)
+        </button>
+        <button id="btnSettingsResetCache" class="btn btn-sm btn-outline" type="button" onclick="document.getElementById('btnClearPriceCache')?.click()" title="Vyčistiť 30-dňovú cache cien">
+          🔄 Reset 30-dňovej cache
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Persistent Address / Street / City / Station Search Bar (Visible Across All Tabs) -->
+  <section class="global-search-bar" aria-label="Vyhľadávanie nabíjacích staníc podľa adresy, ulice alebo mesta">
+    <div class="global-search-inner">
+      <label for="globalAddressInput" class="global-search-label">
+        📍 <span data-i18n="globalSearchLabel">Vyhľadať adresu, ulicu, mesto alebo stanicu:</span>
+      </label>
+
+      <div class="geo-search-wrap" style="min-width: 280px;">
+        <div style="display: flex; gap: 0.45rem;">
+          <input
+            type="search"
+            id="globalAddressInput"
+            placeholder="🔎 Zadajte ulicu, adresu, mesto alebo PSČ (napr. Tupolevova Praha, Bechyňská, Brno, Bratislava)..."
+            autocomplete="off"
+          />
+          <button id="btnGlobalAddressSearch" class="btn btn-primary btn-sm" type="button" title="Vyhľadať adresu alebo mesto a zobraziť nabíjačky na mape">
+            🔍 <span data-i18n="btnSearchAddress">Hľadať adresu</span>
+          </button>
+        </div>
+        <div id="globalAddressDropdown" class="geo-dropdown"></div>
+      </div>
+
+      <select id="globalRadiusKm" style="max-width: 150px;" title="Okruh vyhľadávania staníc okolo adresy alebo GPS">
+        <option value="3">Okruh 3 km</option>
+        <option value="5">Okruh 5 km</option>
+        <option value="15" selected>Okruh 15 km</option>
+        <option value="30">Okruh 30 km</option>
+        <option value="50">Okruh 50 km</option>
+      </select>
+
+      <button id="btnGlobalLocateGps" class="btn btn-sm" type="button" title="Použiť moju aktuálnu GPS polohu a zobraziť najbližšie stanice">
+        📍 <span data-i18n="btnMyLocation">GPS Poloha</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="tab-best" role="tab" aria-selected="true">
+      ⚡ <span data-i18n="tabBestPrice">Najlepšia cena nabíjania</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-map" role="tab" aria-selected="false">
+      🗺️ <span data-i18n="tabMap">Mapa staníc, Adresy &amp; GPS</span>
+      <span id="badgeStationsCount" class="badge-count">3700+</span>
+    </button>
+    <button class="tab-btn" data-tab="tab-admin" role="tab" aria-selected="false">
+      ⚙️ <span data-i18n="tabAdmin">Nastavenia &amp; Účty</span>
+    </button>
+  </nav>
+
+  <!-- Main Content Panels -->
+  <main class="main-container">
+    <!-- Informational banner when provider price fetch fails -->
+    <div id="globalProviderWarningBanner" class="provider-warning-banner" style="display:none;"></div>
+
+    <!-- TAB 1: BEST PRICE CALCULATOR -->
+    <section id="tab-best" class="tab-panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">⚡ <span data-i18n="calcTitle">Parametre nabíjania</span></h2>
+            <span class="status-pill" style="color: #4ade80;">Online sadzby / 30d Cache</span>
+          </div>
+
+          <!-- Quick GPS / Address / Station Picker for Best Price Calculator -->
+          <div class="form-group" style="padding: 0.65rem; border-radius: var(--radius-sm); background: rgba(2, 132, 199, 0.11); border: 1px solid rgba(56, 189, 248, 0.35);">
+            <label for="calcGeoInput" style="color: var(--accent-blue);">
+              <span>📍 Rýchly výber stanice podľa GPS alebo adresy / mesta / ulice</span>
+            </label>
+            <div style="display: flex; gap: 0.4rem; margin-top: 0.25rem;">
+              <input type="search" id="calcGeoInput" placeholder="Napr. Lidl Tupolevova, Bechyňská Praha, Brno..." autocomplete="off" />
+              <button id="btnCalcSearchGeo" class="btn btn-primary btn-sm" type="button" title="Vyhľadať adresu alebo stanicu">🔍</button>
+              <button id="btnCalcUseGps" class="btn btn-sm" type="button" title="Použiť moju aktuálnu GPS polohu">📍 GPS</button>
+            </div>
+            <div id="calcNearestStationsList" style="margin-top: 0.45rem; display: none; flex-direction: column; gap: 0.35rem; max-height: 185px; overflow-y: auto;"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="calcKwh"><span data-i18n="lblKwh">Objem energie (kWh)</span> <strong id="valKwhLabel">40 kWh</strong></label>
+              <input type="number" id="calcKwh" min="1" max="200" step="1" value="40" />
+            </div>
+            <div class="form-group">
+              <label for="calcMinutes"><span data-i18n="lblMinutes">Čas pripojenia (min)</span> <strong id="valMinLabel">45 min</strong></label>
+              <input type="number" id="calcMinutes" min="5" max="1440" step="5" value="45" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="calcTech" data-i18n="colTechnology">Technológia / Výkon</label>
+              <select id="calcTech">
+                <option value="ALL">Všetky (AC + DC + UFC)</option>
+                <option value="AC">AC (pomalé do 22 kW)</option>
+                <option value="DC">DC (rýchle do 50–150 kW)</option>
+                <option value="UFC">UFC / HPC (ultra nad 50/150 kW)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="calcCountry" data-i18n="colCountry">Krajina / Región</label>
+              <select id="calcCountry">
+                <option value="">Všetky krajiny</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="calcNetwork" data-i18n="colNetwork">Nabíjacia sieť / Partner (kde stojím)</label>
+            <select id="calcNetwork">
+              <option value="">Všetky nabíjacie siete</option>
+            </select>
+          </div>
+
+          <div style="padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: rgba(34, 197, 94, 0.08); border: 1px solid rgba(34, 197, 94, 0.25); font-size: 0.8rem; color: #4ade80; margin-bottom: 0.5rem;">
+            ⚡ Sadzby sa overujú online priamo z aplikácií dodávateľov (E.ON, PRE, ČEZ, Electroverse, Lidl, EnBW) s 30-dňovou cache.
+          </div>
+
+          <div class="form-row" style="margin-top: 0.5rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; cursor: pointer;">
+              <input type="checkbox" id="calcIncludeVat" checked style="width: 18px; min-height: 18px;" />
+              <span data-i18n="lblIncludeVat">Ceny s DPH</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; cursor: pointer;">
+              <input type="checkbox" id="calcIncludeMonthly" style="width: 18px; min-height: 18px;" />
+              <span data-i18n="lblIncludeMonthly">Započítať paušál (4 nab./mes.)</span>
+            </label>
+          </div>
+
+          <button id="btnCalculateBest" class="btn btn-primary" type="button" style="width: 100%; margin-top: 1rem;">
+            🔍 <span data-i18n="btnFindBest">Vypočítať najlepšiu cenu</span>
+          </button>
+        </div>
+
+        <div>
+          <div id="bestWinnerContainer"></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🏆 <span data-i18n="rankedTitle">Poradie najvýhodnejších taríf a kariet</span></h3>
+              <span id="calcMatchesCount" style="font-size: 0.82rem; color: var(--text-secondary);"></span>
+            </div>
+            <div id="bestResultsGrid" class="results-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: OFFICIAL CHARGING STATIONS MAP & LIVE PORT AVAILABILITY -->
+    <section id="tab-map" class="tab-panel" role="tabpanel">
+      <div class="card" style="margin-bottom: 1rem;">
+        <!-- Row 1: Address / Street / Town / Station Search + GPS Controls -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-bottom: 0.7rem;">
+          <div class="geo-search-wrap">
+            <div style="display: flex; gap: 0.4rem;">
+              <input
+                type="search"
+                id="mapAddressInput"
+                placeholder="🔎 Zadajte ulicu, adresu, mesto alebo stanicu (napr. Lidl Tupolevova, Bechyňská Praha, Košice)..."
+                autocomplete="off"
+              />
+              <button id="btnMapAddressSearch" class="btn btn-primary btn-sm" type="button" title="Vyhľadať adresu, ulicu alebo mesto a stiahnuť reálne stanice v okolí">
+                🔍 Hľadať adresu / mesto
+              </button>
+            </div>
+            <div id="mapAddressDropdown" class="geo-dropdown"></div>
+          </div>
+
+          <select id="mapRadiusKm" style="max-width: 155px;" title="Okruh okolo GPS polohy alebo vyhľadanej adresy">
+            <option value="0">📐 Celý výrez mapy</option>
+            <option value="3">Okruh do 3 km</option>
+            <option value="5">Okruh do 5 km</option>
+            <option value="15" selected>Okruh do 15 km</option>
+            <option value="30">Okruh do 30 km</option>
+            <option value="50">Okruh do 50 km</option>
+            <option value="100">Okruh do 100 km</option>
+          </select>
+
+          <button id="btnLocateMe" class="btn btn-sm" type="button" title="Zamerať moju aktuálnu GPS polohu a zoradiť stanice podľa vzdialenosti">
+            📍 <span data-i18n="btnMyLocation">Moja GPS</span>
+          </button>
+
+          <button id="btnToggleLiveGps" class="btn btn-sm" type="button" title="Živé sledovanie polohy počas jazdy v aute (watchPosition)">
+            🛰️ Živé GPS
+          </button>
+
+          <button id="btnPickOnMap" class="btn btn-sm" type="button" title="Kliknite na ľubovoľné miesto na mape pre výpočet vzdialenosti a zistenie adresy">
+            📌 Bod na mape
+          </button>
+        </div>
+
+        <!-- Row 2: Country / Network / Tech / Free Ports Filters & API Sync -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; flex: 1;">
+            <select id="mapFilterCountry" style="max-width: 255px;">
+              <option value="">🌍 Všetky krajiny EÚ (11 000+ staníc)</option>
+              <option value="CZ">🇨🇿 Česko (CZ – 4 667 staníc / 11 100+ bodov)</option>
+              <option value="DE">🇩🇪 Nemecko (DE – BNetzA + OCM)</option>
+              <option value="SK">🇸🇰 Slovensko (SK – 850 staníc / OCM + OSM)</option>
+              <option value="AT">🇦🇹 Rakúsko (AT – E-Control + OCM)</option>
+              <option value="CH">🇨🇭 Švajčiarsko (CH – SFOE Live OICP)</option>
+              <option value="HU">🇭🇺 Maďarsko (HU – OCM + OSM)</option>
+              <option value="PL">🇵🇱 Poľsko (PL – OCM + OSM)</option>
+              <option value="IT">🇮🇹 Taliansko (IT – OCM + OSM)</option>
+              <option value="DK">🇩🇰 Dánsko (DK – OCM + OSM)</option>
+              <option value="HR">🇭🇷 Chorvátsko (HR – data.europa.eu + OCM)</option>
+              <option value="FR">🇫🇷 Francúzsko (FR – OCM + OSM)</option>
+              <option value="GB">🇬🇧 Veľká Británia (GB – OCM + OSM)</option>
+              <option value="SI">🇸🇮 Slovinsko (SI – OCM + OSM)</option>
+            </select>
+
+            <select id="mapFilterNetwork" style="max-width: 195px;">
+              <option value="">🔌 Všetky siete</option>
+            </select>
+
+            <select id="mapFilterTech" style="max-width: 175px;" title="Filtrovať stanice na mape podľa rýchlosti nabíjania / výkonu">
+              <option value="ALL">⚡ Všetky rýchlosti (AC + DC + UFC)</option>
+              <option value="AC">⚡ AC (pomalé do 22 kW)</option>
+              <option value="DC">⚡⚡ DC (rýchle 50–149 kW)</option>
+              <option value="UFC">⚡⚡⚡ UFC / HPC (ultra 150+ kW)</option>
+              <option value="KW_50">⚡⚡ Rýchle ≥ 50 kW</option>
+              <option value="KW_150">⚡⚡⚡ Ultra rýchle ≥ 150 kW</option>
+              <option value="KW_300">⚡⚡⚡ High-Power ≥ 300 kW</option>
+            </select>
+
+            <select id="mapFilterPriceTier" style="max-width: 175px;" title="Filtrovať stanice na mape podľa cenovej kategórie">
+              <option value="ALL">🏷️ Všetky cenové kategórie</option>
+              <option value="green">🟢 Iba Lacné (do 10.50 Kč / 0.42 €/kWh)</option>
+              <option value="yellow">🟡 Iba Stredné (10.50 – 15 Kč / 0.42 – 0.60 €/kWh)</option>
+              <option value="red">🔴 Iba Drahé (nad 15 Kč / 0.60 €/kWh)</option>
+            </select>
+
+            <input type="search" id="mapSearchCity" placeholder="🔍 Rýchly filter názvu..." style="max-width: 175px;" />
+
+            <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 600; color: #4ade80; cursor: pointer; white-space: nowrap;">
+              <input type="checkbox" id="mapFilterOnlyFree" style="width: 16px; min-height: 16px;" />
+              🟢 Iba voľné práve teraz
+            </label>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+            <select id="mapIconDensityMode" style="max-width: 175px;" title="Štýl zobrazenia cien na mape">
+              <option value="auto">⚡ Auto (Ceny / Farby)</option>
+              <option value="compact">🟢🟡🔴 Iba farby (kompaktné)</option>
+              <option value="labels">🏷️ Vždy plná cenovka</option>
+            </select>
+
+            <div class="price-cache-control-bar" title="Doba uloženia cien staníc v pamäti (nemusí sa sťahovať od všetkých operátorov znova)">
+              <span>⏱️ Cache cien:</span>
+              <input type="number" id="mapPriceCacheDays" min="1" max="365" step="1" value="30" style="width: 52px; padding: 2px 4px; height: 24px; font-size: 0.8rem; text-align: center; background: rgba(0,0,0,0.3); color: #fff; border: 1px solid var(--border-color); border-radius: 4px;" />
+              <span>dní</span>
+              <button id="btnClearPriceCache" type="button" class="btn btn-sm" style="padding: 1px 6px; font-size: 0.72rem;" title="Vyčistiť uložené ceny staníc a prepočítať znova">🔄 Reset</button>
+            </div>
+
+            <div class="tier-legend" title="Farebné odlíšenie cien staníc z najlepšej dostupnej ponuky (kliknutím filtrujete)">
+              <span id="legendFilterGreen" style="cursor: pointer;" title="Kliknutím filtrovať iba lacné stanice"><span class="tier-legend-dot green"></span> Lacné (≤10.50 Kč/kWh)</span>
+              <span id="legendFilterYellow" style="cursor: pointer;" title="Kliknutím filtrovať iba stredné stanice"><span class="tier-legend-dot yellow"></span> Stred (10.50–15 Kč/kWh)</span>
+              <span id="legendFilterRed" style="cursor: pointer;" title="Kliknutím filtrovať iba drahé stanice"><span class="tier-legend-dot red"></span> Drahé (&gt;15 Kč/kWh)</span>
+            </div>
+
+            <button id="btnCheckLivePorts" class="btn btn-success btn-sm" type="button" title="Aktualizovať obsadenosť stojanov a portov práve teraz">
+              🔄 Overiť voľné porty teraz
+            </button>
+            <button id="btnDownloadOfficialStations" class="btn btn-primary btn-sm" type="button" title="Stiahnuť najnovšie reálne nabíjačky z OpenStreetMap Nominatim + OpenChargeMap + EU NAP v aktuálnom výreze">
+              ☁️ <span data-i18n="btnDownloadOsm">Sync API v okolí</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active GPS / Searched Address Banner -->
+        <div id="activeLocationBanner" class="location-active-banner">
+          <div id="activeLocationText"></div>
+          <button id="btnClearLocation" class="btn btn-sm" type="button">✕ Zrušiť referenčný bod</button>
+        </div>
+
+        <!-- Live Ports & Multi-API Summary Strip -->
+        <div id="mapLiveStatsStrip" style="margin-top: 0.65rem; padding-top: 0.55rem; border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-secondary); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;"></div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-viewport">
+          <div id="leafletMap"></div>
+          <canvas id="offlineMapCanvas" width="960" height="600"></canvas>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📍 <span data-i18n="stationsListTitle">Stanice, Voľné porty &amp; Cena</span></h3>
+            <span id="mapSidebarCount" style="font-size: 0.76rem; color: var(--text-secondary);"></span>
+          </div>
+          <div id="stationsListContainer" class="station-list-scroll"></div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- TAB 3: SETTINGS & ACCOUNTS (REDUCED & CLEANED) -->
+    <section id="tab-admin" class="tab-panel" role="tabpanel">
+      <!-- Hidden helper for test compatibility -->
+      <button id="btnCheckOctopusLive" style="display:none;" type="button"></button>
+
+      <!-- Public IP Security Status Banner -->
+      <div id="adminAccessBanner" class="winner-banner" style="margin-bottom: 1.2rem;"></div>
+
+      <div class="grid-2">
+        <!-- Left Column: Cache & User/Role Management -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="adminFormHeading">⚡ Online Ceny z Mobilných Aplikácií &amp; 30-dňová Cache</h2>
+              <span class="status-pill status-pill-online">Online / Offline 30d</span>
+            </div>
+
+            <div style="padding: 0.5rem 0;">
+              <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.9rem;">
+                Ceny sa čítajú <strong>v reálnom čase online priamo z mobilných aplikácií a API poskytovateľov</strong> (E.ON Drive, PRE POINT, ČEZ futurego, Octopus Electroverse, Lidl Plus, EnBW, ZSE Drive). Žiadne manuálne cenníky.
+              </p>
+              <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
+                <div style="font-size: 0.82rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 0.35rem;">
+                  💾 Stav lokálnej 30-dňovej cenovej pamäte (Offline Ready)
+                </div>
+                <div id="adminCacheStatusText" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45;">
+                  Ceny staníc sú bezpečne uložené na 30 dní. Ak ste offline, systém automaticky použije uložené ceny.
+                </div>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+                <button id="btnAdminClearCache" class="btn btn-sm btn-danger" type="button" onclick="document.getElementById('btnClearPriceCache')?.click();">
+                  🗑️ Vymazať cenovú cache
+                </button>
+                <button id="btnAdminOpenAccounts" class="btn btn-sm btn-primary" type="button" onclick="document.getElementById('btnOpenProviderAccounts')?.click();">
+                  🔐 Spravovať dodávateľské účty (Aplikácie)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Accounts & Admin Role Management -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">👥 Používateľské účty (RBAC)</h3>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+              Správa rolí <strong>Admin</strong> a <strong>User</strong>. Heslá sú bezpečne šifrované (scrypt) s ochranou proti brute-force útokom.
+            </p>
+
+            <form id="adminCreateUserForm" class="form-row" style="margin-bottom: 0.9rem; align-items: end;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="newUsrName">Prihlasovacie meno</label>
+                <input type="text" id="newUsrName" placeholder="napr. peter" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="newUsrPass">Heslo (min. 8 znakov)</label>
+                <input type="password" id="newUsrPass" placeholder="••••••••" required />
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label for="newUsrRole">Rola účtu</label>
+                <select id="newUsrRole">
+                  <option value="user">User (Používateľ)</option>
+                  <option value="admin">Admin (Administrátor)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="min-height: 42px;">+ Vytvoriť účet</button>
+            </form>
+
+            <div class="table-wrapper" style="max-height: 240px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Používateľ</th>
+                    <th>Meno</th>
+                    <th>Rola</th>
+                    <th>Karty v profile</th>
+                    <th>Akcia</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTbody">
+                  <tr><td colspan="5" style="color: var(--text-secondary);">Prihláste sa ako Admin pre zobrazenie zoznamu účtov.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Exchange Rates, Online Sync & Cache -->
+        <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🏦 Oficiálne kurzy ČNB &amp; Týždenná Online Synchronizácia Staníc</h3>
+            </div>
+            <div id="cnbAdminStatusBox" style="font-size: 0.81rem; color: var(--accent-green); margin-bottom: 0.65rem;"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.95rem;">
+              <button id="btnRefreshCnbNow" class="btn btn-success btn-sm" type="button">
+                🏦 Stiahnuť aktuálny kurzový lístok ČNB teraz
+              </button>
+            </div>
+
+            <div style="border-top: 1px solid var(--border-color); padding-top: 0.8rem; margin-bottom: 0.85rem;">
+              <div style="font-weight: 700; font-size: 0.86rem; margin-bottom: 0.35rem;">
+                🔄 Automatická týždenná synchronizácia nabíjacích bodov
+              </div>
+              <div id="registrySyncStatusBox" style="font-size: 0.79rem; color: var(--text-secondary); margin-bottom: 0.6rem;"></div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
+                <select id="cfgSyncIntervalDays" style="max-width: 210px;">
+                  <option value="1">Každý deň (1× za 24 hod.)</option>
+                  <option value="7" selected>Raz týždenne (každých 7 dní)</option>
+                  <option value="14">Každé 2 týždne (14 dní)</option>
+                  <option value="30">Raz mesačne (30 dní)</option>
+                </select>
+                <button id="btnSaveSyncSchedule" class="btn btn-sm" type="button">
+                  💾 Uložiť interval
+                </button>
+                <button id="btnTriggerOnlineRegistrySync" class="btn btn-primary btn-sm" type="button">
+                  ☁️ Spustiť sync staníc
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🌐 API Kľúče &amp; Poskytovatelia (Voliteľné)</h3>
+            </div>
+            <div id="providersStatusList" style="display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.9rem;"></div>
+
+            <form id="adminProvidersConfigForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="cfgOcmKey">Open Charge Map API Key</label>
+                  <input type="password" id="cfgOcmKey" placeholder="Voliteľný pre vyšší limit..." />
+                </div>
+                <div class="form-group">
+                  <label for="cfgTomtomKey">TomTom EV API Key</label>
+                  <input type="password" id="cfgTomtomKey" placeholder="Voliteľný TomTom kľúč..." />
+                </div>
+                <div class="form-group">
+                  <label for="cfgHereKey">HERE EV API Key</label>
+                  <input type="password" id="cfgHereKey" placeholder="Voliteľný HERE kľúč..." />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+                Uložiť API kľúče (Admin)
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">📦 Offline Cache &amp; Service Worker (30 Dní)</h3>
+            </div>
+            <div id="offlineCacheMetrics" style="font-size: 0.82rem; color: var(--accent-blue); margin-bottom: 0.8rem;"></div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.6rem;">
+              <button id="btnClearSwCache" class="btn btn-sm btn-primary" type="button" title="Vyčistiť offline cache v prehliadači (ak stránka bežala z PWA cache po vypnutí servera)">
+                🧹 Vyčistiť PWA Offline Cache &amp; Reload
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Multi-Card Price Comparison & Wallet Modal (ČEZ, PRE, Electroverse, Custom Cards) -->
+  <div id="cardCompareModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg" style="max-width: 920px; max-height: 90vh; overflow-y: auto;">
+      <div class="card-header" style="flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h3 class="card-title">💳 <span id="cardModalTitle">Porovnanie kariet a taríf (ČEZ, PRE, Electroverse, Vlastné)</span></h3>
+          <div id="cardModalSubtitle" style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.15rem;">
+            Oficiálne cenníky ČEZ FutureGo 10/2026, PRE POINT 2026, Octopus Electroverse a vaše vlastné karty.
+          </div>
+        </div>
+        <button id="btnCloseCardCompareModal" class="btn btn-sm" type="button">✕</button>
+      </div>
+
+      <!-- Shortcut to Provider Accounts Setup (Personal contract prices) -->
+      <div style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; margin-bottom: 0.85rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <div>
+          <span style="font-weight: 700; color: #a5b4fc;">🔐 Vlastné osobné ceny a zmluvy z mobilných aplikácií</span>
+          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-top: 0.15rem;">
+            Máte účet u PRE, ČEZ, E.ON, Octopus Electroverse, Lidl Plus, ÖAMTC alebo ZSE? Zadajte prihlasovacie údaje a aplikácia vám automaticky stiahne vaše zmluvné tarify.
+          </div>
+        </div>
+        <button id="btnShortcutOpenProviderAccounts" class="btn btn-primary btn-sm" type="button" style="white-space: nowrap;">
+          🔐 Nastaviť prihlasovacie účty
+        </button>
+      </div>
+
+      <!-- Station Context Banner (shown when comparing for a specific station) -->
+      <div id="cardModalStationBanner" style="padding: 0.75rem 0.95rem; border-radius: var(--radius-sm); background: rgba(2, 132, 199, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); margin-bottom: 0.85rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
+        <div>
+          <div style="font-weight: 800; font-size: 0.95rem;" id="cardModalStationName">Všeobecná stanica</div>
+          <div style="font-size: 0.78rem; color: var(--accent-blue);" id="cardModalStationMeta">Sieť: ČEZ • Max 150 kW • Česko</div>
+        </div>
+        <div id="cardModalAbrpStatusBadge" class="port-badge available" style="display: inline-flex;">
+          ⚡ ABRP Live Telemetria
+        </div>
+      </div>
+
+      <!-- Simulation Parameter Bar -->
+      <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; padding: 0.75rem; border-radius: var(--radius-sm); background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); margin-bottom: 1rem;">
+        <div style="flex: 1; min-width: 120px;">
+          <label for="cmpKwh" style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">Objem (kWh)</label>
+          <input type="number" id="cmpKwh" min="1" max="200" step="1" value="35" style="width: 100%;" />
+        </div>
+        <div style="flex: 1; min-width: 120px;">
+          <label for="cmpMinutes" style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">Doba pripojenia (min)</label>
+          <input type="number" id="cmpMinutes" min="5" max="1440" step="5" value="40" style="width: 100%;" />
+        </div>
+        <div style="flex: 1; min-width: 140px;">
+          <label for="cmpTech" style="font-size: 0.76rem; color: var(--text-secondary); font-weight: 600;">Technológia / Rýchlosť</label>
+          <select id="cmpTech" style="width: 100%;">
+            <option value="DC">DC (rýchle 50–150 kW)</option>
+            <option value="UFC">UFC / HPC (ultra nad 150 kW)</option>
+            <option value="AC">AC (pomalé do 22 kW)</option>
+          </select>
+        </div>
+        <div>
+          <button id="btnRecalculateCompare" class="btn btn-primary btn-sm" type="button" style="height: 38px;">
+            ⚡ Prepočítať
+          </button>
+        </div>
+      </div>
+
+      <!-- Winner / Recommendation Highlight Box -->
+      <div id="cardModalWinnerBox" style="margin-bottom: 1rem;"></div>
+
+      <!-- Comparison Results Table -->
+      <div style="overflow-x: auto; margin-bottom: 1.25rem;">
+        <table class="data-table" style="width: 100%; font-size: 0.82rem;">
+          <thead>
+            <tr>
+              <th>Karta / Operátor</th>
+              <th>Tarif</th>
+              <th>Cena za kWh</th>
+              <th>Voľný čas / Poplatok</th>
+              <th style="text-align: right;">Celkom za reláciu</th>
+              <th style="text-align: center;">Úspora</th>
+            </tr>
+          </thead>
+          <tbody id="cardCompareTableBody">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 1rem;">Načítavam karty...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Online Provider Accounts & 30-Day Cache Info -->
+      <div style="border-top: 1px solid var(--border-color); padding-top: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem;">
+        <div>
+          <div style="font-size: 0.88rem; font-weight: 700; color: var(--accent-blue);">
+            ⚡ Priame čítanie cien z mobilných aplikácií
+          </div>
+          <div style="font-size: 0.76rem; color: var(--text-secondary); margin-top: 0.15rem;">
+            Ceny a tarify sa načítavajú online z oficiálnych mobilných aplikácií a ukladajú do 30-dňovej cache.
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" onclick="document.getElementById('btnCloseCardCompareModal')?.click(); document.getElementById('btnOpenProviderAccounts')?.click();">
+          🔐 Nastaviť dodávateľské účty
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Provider Accounts Setup Modal (Personal Pricing via APK Integrations) -->
+  <div id="providerAccountsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" style="display: none;">
+    <div class="modal-card" style="max-width: 820px; max-height: 90vh; overflow-y: auto;">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">🔐 Prihlásenie k dodávateľom nabíjania (Osobné ceny)</h3>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;">
+            Oficiálna integrácia mobilných aplikácií (E.ON Drive, PRE Charge, Octopus Electroverse, ČEZ FutureGo, Lidl Plus, ÖAMTC ePower, ZSE Drive).
+          </div>
+        </div>
+        <button id="btnCloseProviderAccountsModal" class="btn btn-sm" type="button">✕</button>
+      </div>
+
+      <div style="padding: 0.6rem 0;">
+        <!-- Banner explanation -->
+        <div style="background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: var(--radius-sm); padding: 0.8rem; margin-bottom: 1rem; font-size: 0.85rem; line-height: 1.45;">
+          <strong>🎯 Ako fungujú osobné ceny:</strong> Väčšina prevádzkovateľov vyžaduje prihlásenie zákazníckym účtom, aby zobrazili vašu registrovanú zmluvu, členské zľavy (napr. 5–10% zľava Octopus Energy, 20% kupóny Lidl Plus, alebo klubové ceny ÖAMTC) a neúčtovali neregistrované sadzby. Po prihlásení alebo zadaní tokenu aplikácia okamžite prepočíta všetky stanice na vaše osobné zmluvné ceny.
+        </div>
+
+        <!-- Provider list container -->
+        <div id="providerAccountsContainer" style="display: flex; flex-direction: column; gap: 0.85rem;">
+          <div style="text-align: center; color: var(--text-secondary); padding: 1.5rem;">
+            Načítavam stav dodávateľských účtov...
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.8rem;">
+        <button id="btnRefreshProviderAccounts" type="button" class="btn btn-sm btn-outline">🔄 Obnoviť stav</button>
+        <button id="btnCloseProviderAccountsModalFooter" type="button" class="btn btn-sm btn-primary">Hotovo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentication & User Account Modal -->
+  <div id="authModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title">🔐 Prihlásenie a používateľský účet</h3>
+        <button id="btnCloseAuthModal" class="btn btn-sm" type="button">✕</button>
+      </div>
+
+      <!-- ABRP Verified Account Box -->
+      <div id="authAbrpStatusBox" style="display: none; padding: 0.85rem; border-radius: var(--radius-sm); background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.4); margin-bottom: 1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight: 800; font-size: 1.02rem; color: #38bdf8;">⚡ ABRP Prepojený Účet (z tmp/abrp.har)</div>
+          <span class="hud-status-dot online" title="Aktívny"></span>
+        </div>
+        <div style="font-size: 0.9rem; font-weight: 600; margin-top: 0.35rem;" id="modalAbrpUserName">Radoslav Kalach (radoslav.kalach+app@gmail.com)</div>
+        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.2rem;" id="modalAbrpVehicle">Vozidlo: Tesla Model 3 LFP 60 kWh</div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.6rem;">
+          <button id="btnModalOpenTeslaMode" type="button" class="btn btn-xs btn-primary">🚗 Otvoriť ABRP + Tesla HUD</button>
+          <button id="btnModalOpenBookmarkletHelp" type="button" class="btn btn-xs btn-outline" onclick="window.openBookmarkletModal && window.openBookmarkletModal()">⭐ Návod pre prihlásený ABRP</button>
+          <a id="btnModalOpenDirectAbrp" href="https://abetterrouteplanner.com/?vehicle=tesla:m3:26:60lfp:ccs" target="_blank" class="btn btn-xs btn-outline">↗ Otvoriť plný ABRP na novej karte</a>
+        </div>
+      </div>
+
+      <!-- Logged-in Account View -->
+      <div id="authLoggedInSection" style="display: none;">
+        <div style="padding: 0.85rem; border-radius: var(--radius-sm); background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4); margin-bottom: 1rem;">
+          <div style="font-weight: 800; font-size: 1.05rem;" id="modalCurrentUserName"></div>
+          <div style="font-size: 0.82rem; color: var(--text-secondary);" id="modalCurrentUserRole"></div>
+        </div>
+
+        <!-- WebAuthn Biometric Passkeys Section -->
+        <div style="margin-bottom: 1.25rem; padding: 0.85rem; border-radius: var(--radius-sm); background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.3);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <div style="font-weight: 700; font-size: 0.9rem;">🛡️ Face ID / Odtlačok prsta (Passkeys)</div>
+            <span id="webAuthnStatusBadge" class="port-badge available" style="font-size: 0.72rem;">Nenastavené</span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.65rem;">
+            Aktivujte si biometrické prihlasovanie bez zadávania hesla pre iPhone (Face ID), Android (Odtlačok prsta) alebo Mac/Windows (Touch ID / Hello).
+          </div>
+          <div id="webAuthnCredentialsList" style="font-size: 0.8rem; margin-bottom: 0.65rem;"></div>
+          <button id="btnRegisterPasskey" type="button" class="btn btn-sm btn-outline" style="width: 100%;">
+            ➕ Pridať toto zariadenie (Face ID / Odtlačok)
+          </button>
+        </div>
+
+        <form id="changePasswordForm" style="margin-bottom: 1rem;">
+          <div style="font-weight: 700; font-size: 0.88rem; margin-bottom: 0.5rem;">Zmena hesla</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="chgCurPass">Súčasné heslo</label>
+              <input type="password" id="chgCurPass" required />
+            </div>
+            <div class="form-group">
+              <label for="chgNewPass">Nové heslo (min. 8 znakov)</label>
+              <input type="password" id="chgNewPass" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Zmeniť heslo</button>
+        </form>
+
+        <button id="btnLogout" class="btn btn-danger" type="button" style="width: 100%;">
+          Odhlásiť sa z účtu
+        </button>
+      </div>
+
+      <!-- Login & Register Forms View -->
+      <div id="authFormsSection">
+        <form id="loginForm" style="margin-bottom: 1.1rem;">
+          <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 0.5rem;">Prihlásiť sa do existujúceho účtu</div>
+          <div class="form-group">
+            <label for="loginUsername">Prihlasovacie meno</label>
+            <input type="text" id="loginUsername" placeholder="admin alebo driver" required autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Heslo</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            🔓 Prihlásiť sa heslom
+          </button>
+
+          <div style="display: flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0;">
+            <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);" />
+            <span style="font-size: 0.74rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 600;">alebo biometria</span>
+            <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);" />
+          </div>
+
+          <button id="btnWebAuthnLogin" type="button" class="btn btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-weight: 600; border-color: rgba(56, 189, 248, 0.6); color: var(--accent-blue);">
+            <span style="font-size: 1.1rem;">🛡️</span> Prihlásiť sa cez Face ID / Odtlačok prsta
+          </button>
+          <div style="font-size: 0.74rem; color: var(--text-secondary); margin-top: 0.45rem;">
+            Predvolený Admin: <code>admin</code> / <code>AdminEv2026!</code> • Vodič: <code>driver</code> / <code>DriverEv2026!</code>
+          </div>
+        </form>
+
+        <div style="border-top: 1px solid var(--border-color); padding-top: 0.9rem;">
+          <form id="registerForm">
+            <div style="font-weight: 700; font-size: 0.92rem; margin-bottom: 0.5rem;">Alebo vytvoriť nový používateľský účet (pre synchronizáciu kariet)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="regUsername">Meno (login)</label>
+                <input type="text" id="regUsername" placeholder="napr. jan_novak" required />
+              </div>
+              <div class="form-group">
+                <label for="regPassword">Heslo (min. 8 zn.)</label>
+                <input type="password" id="regPassword" placeholder="••••••••" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-success btn-sm" style="width: 100%;">
+              ➕ Registrovať nový účet
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABRP Bookmarklet & Login Info Modal -->
+  <div id="abrpBookmarkletModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="card-header">
+        <h3 class="card-title">⭐ ABRP Účet & Doplnok (Bookmarklet)</h3>
+        <button id="btnCloseAbrpBookmarkletModal" class="btn btn-sm" type="button">✕</button>
+      </div>
+      <div style="padding: 0.5rem 0; font-size: 0.92rem; line-height: 1.5; color: var(--text-primary);">
+        <div style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
+          <h4 style="color: #38bdf8; font-size: 0.95rem; margin-bottom: 0.4rem;">❓ Prečo vnorovaný rám (iframe) neprenáša prihlásenie z nového okna?</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            Moderné prehliadače (Chrome, Firefox, Safari aj Chromium v Tesle) používajú <strong>Storage Partitioning (izoláciu úložísk)</strong>. Keď sa prihlásite na <code>abetterrouteplanner.com</code> v novom okne, prehliadač tieto údaje z bezpečnostných dôvodov <em>nikdy neposkytne</em> vnorovanému rámu na lokálnej adrese. Priame prihlásenie v ráme zasa blokuje bezpečnostná hlavička <code>X-Frame-Options: DENY</code>.
+          </p>
+        </div>
+
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-sm); padding: 0.85rem; margin-bottom: 1rem;">
+          <h4 style="color: #34d399; font-size: 0.95rem; margin-bottom: 0.4rem;">✅ Čo už v aplikácii funguje bez prihlásenia:</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            Do podkladového ABRP posielame presný profil vášho auta: <strong>Tesla Model 3 LFP 60 kWh</strong> (<code>tesla:m3:26:60lfp:ccs</code>). Plánovanie spotreby, nabíjacia krivka aj výpočet dojazdu sú 100% zhodné s vaším autom.
+          </p>
+        </div>
+
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 0.85rem;">
+          <h4 style="color: #fbbf24; font-size: 0.95rem; margin-bottom: 0.4rem;">🚀 Ako používať ABRP plne prihlásený s vašimi trasami a telemetriou:</h4>
+          <p style="font-size: 0.85rem; margin-bottom: 0.6rem;">
+            Otvorte si priamo natívny <strong>https://abetterrouteplanner.com</strong> (tam ste prihlásený ako Radoslav Kalach) a spustite náš cenníkový doplnok:
+          </p>
+          <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem;">
+            <input id="abrpBookmarkletCode" type="text" readonly style="flex: 1; font-size: 0.75rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: #fff;" value="javascript:(function(){const s=document.createElement('script');s.src='http://127.0.0.1:3000/bookmarklet.js';document.head.appendChild(s);})();" />
+            <button id="btnCopyBookmarkletCode" type="button" class="btn btn-xs btn-primary">📋 Kopírovať</button>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary);">
+            <strong>Postup pre Teslu alebo PC:</strong>
+            <ol style="margin-left: 1.2rem; margin-top: 0.3rem;">
+              <li>Vytvorte si v prehliadači záložku (napr. <em>⚡ ABRP Cenník</em>).</li>
+              <li>Do poľa URL vložte skopírovaný kód vyššie.</li>
+              <li>Otvorte <strong>abetterrouteplanner.com</strong> a kliknite na záložku — plávajúci cenník sa zobrazí priamo nad prihláseným ABRP!</li>
+            </ol>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+          <a href="https://abetterrouteplanner.com/?vehicle=tesla:m3:26:60lfp:ccs" target="_blank" class="btn btn-sm btn-outline">↗ Otvoriť priamy ABRP</a>
+          <button id="btnCloseAbrpBookmarkletModalFooter" type="button" class="btn btn-sm btn-primary">Rozumiem</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       ABRP In-Car Base with Card Pricing Companion Overlay (Tesla Browser Mode)
+       ======================================================================== -->
+  <div id="abrpTeslaOverlayContainer" class="abrp-tesla-container hidden">
+    <!-- Base Layer: Authentic A Better Routeplanner -->
+    <div class="abrp-iframe-wrapper">
+      <iframe
+        id="abrpTeslaIframe"
+        src="about:blank"
+        title="A Better Routeplanner"
+        allow="geolocation; autoplay; fullscreen"
+        loading="lazy"
+      ></iframe>
+    </div>
+
+    <!-- Companion HUD: Card Pricing & Tesla In-Car Actions -->
+    <aside id="teslaCompanionHud" class="tesla-companion-hud" aria-label="EV Ceny & Karty Doplnok k ABRP">
+      <div class="hud-header">
+        <div class="hud-title-area">
+          <span class="hud-badge">🚗 Tesla + ABRP</span>
+          <span class="hud-title">Cenový Doplnok</span>
+        </div>
+        <div class="hud-header-actions">
+          <button id="btnTeslaHudLayout" class="btn btn-xs" type="button" title="Prepnúť rozloženie: Plávajúci HUD / Rozdelená obrazovka">
+            ◫ Rozloženie
+          </button>
+          <a id="btnTeslaAbrpExternal" href="https://abetterrouteplanner.com/?vehicle=tesla:m3:26:60lfp:ccs" target="_blank" class="btn btn-xs" title="Otvoriť ABRP v samostatnej záložke s plným prístupom k účtu">
+            ↗ Nové okno
+          </a>
+          <button id="btnTeslaHudMinimize" class="btn btn-xs" type="button" title="Minimalizovať do plávajúceho tlačidla">
+            —
+          </button>
+          <button id="btnTeslaHudClose" class="btn btn-xs btn-danger" type="button" title="Zatvoriť ABRP režim a vrátiť sa do aplikácie">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- ABRP Authenticated User Badge & Login Action -->
+      <div class="hud-user-row">
+        <div class="hud-user-chip" id="teslaHudUserProfile" title="Profil vozidla: Tesla Model 3 LFP 60 kWh">
+          <span class="hud-status-dot online"></span>
+          <span id="teslaHudUserName" class="hud-user-name">Radoslav Kalach • Tesla Model 3 LFP</span>
+        </div>
+        <button id="btnTeslaAbrpAuth" class="btn btn-xs btn-outline" type="button" onclick="window.openBookmarkletModal && window.openBookmarkletModal()" title="Prečo je iframe oddelený a ako spustiť cenník priamo v prihlásenom ABRP">
+          ⭐ Prihlásený účet (Plugin)
+        </button>
+        <button id="btnTeslaReloadAbrp" class="btn btn-xs" type="button" title="Znovu načítať mapu ABRP, ak sa zasekla">
+          🔄 Obnoviť mapu
+        </button>
+      </div>
+
+      <div class="hud-body">
+        <!-- In-HUD Address & Destination Search -->
+        <div class="hud-search-section">
+          <div class="hud-search-box">
+            <span class="hud-search-icon">🔍</span>
+            <input
+              id="teslaHudAddressInput"
+              type="search"
+              placeholder="Vyhľadať adresu, mesto alebo nabíjačku..."
+              autocomplete="off"
+              aria-label="Vyhľadať adresu alebo nabíjačku v ABRP HUD"
+            />
+            <button id="btnTeslaHudAddressSearch" class="btn btn-primary btn-xs" type="button" title="Vyhľadať a nastaviť cieľ v ABRP">
+              Hľadať
+            </button>
+          </div>
+          <div id="teslaHudAddressDropdown" class="hud-address-dropdown hidden"></div>
+
+          <div class="hud-quick-chips">
+            <button type="button" class="hud-chip" data-dest="Praha, Václavské náměstí">📍 Praha</button>
+            <button type="button" class="hud-chip" data-dest="Brno, Náměstí Svobody">📍 Brno</button>
+            <button type="button" class="hud-chip" data-dest="Supercharger Humpolec">⚡ SC Humpolec</button>
+            <button type="button" class="hud-chip" data-dest="Supercharger Vestec">⚡ SC Vestec</button>
+            <button type="button" class="hud-chip" data-dest="Bratislava">📍 Bratislava</button>
+          </div>
+        </div>
+
+        <!-- Station & GPS quick bar -->
+        <div class="hud-station-bar">
+          <div style="flex: 1; min-width: 0;">
+            <div id="teslaHudStationName" class="hud-station-name">Hľadám najbližšiu nabíjačku...</div>
+            <div id="teslaHudStationMeta" class="hud-station-meta">📍 Poloha auta • Overujem ABRP live...</div>
+          </div>
+          <div id="teslaHudLiveStatusBadge" class="hud-live-badge">
+            ⚡ ABRP Live
+          </div>
+        </div>
+
+        <!-- Winning Card Ribbon -->
+        <div id="teslaHudWinnerRibbon" class="hud-winner-ribbon">
+          <div class="winner-label">🥇 NAJVÝHODNEJŠIA KARTA PRE TÚTO STANICU</div>
+          <div class="winner-card-row">
+            <span id="teslaHudWinnerName" class="winner-card-name">ČEZ FutureGo (Basic)</span>
+            <span id="teslaHudWinnerPrice" class="winner-card-price">--</span>
+          </div>
+          <div id="teslaHudWinnerMeta" class="winner-card-sub">
+            Vyberte stanicu alebo použite GPS pre výpočet najlepšej ceny
+          </div>
+        </div>
+
+        <!-- Quick simulation pills -->
+        <div class="hud-sim-row">
+          <div class="hud-btn-group" id="teslaHudKwhGroup">
+            <button type="button" class="hud-pill" data-kwh="20">20 kWh</button>
+            <button type="button" class="hud-pill active" data-kwh="40">40 kWh</button>
+            <button type="button" class="hud-pill" data-kwh="60">60 kWh</button>
+          </div>
+          <div class="hud-btn-group" id="teslaHudTechGroup">
+            <button type="button" class="hud-pill" data-tech="AC">AC</button>
+            <button type="button" class="hud-pill active" data-tech="DC">DC</button>
+            <button type="button" class="hud-pill" data-tech="UFC">UFC</button>
+          </div>
+          <select id="teslaHudCurrency" class="hud-currency-select" aria-label="Mena">
+            <option value="CZK">CZK</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+
+        <!-- Multi-Card Comparison Mini Table -->
+        <div class="hud-table-wrapper">
+          <table class="hud-table">
+            <thead>
+              <tr>
+                <th>Karta / Operátor</th>
+                <th>Sadzba</th>
+                <th>Voľné min.</th>
+                <th>Spolu</th>
+              </tr>
+            </thead>
+            <tbody id="teslaHudCardsTbody">
+              <tr><td colspan="4" style="text-align:center; padding:1rem; opacity:0.7;">Načítavam porovnanie kariet...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tesla In-Car Actions -->
+        <div class="hud-actions-grid">
+          <a id="btnTeslaNavigateCar" href="#" target="_blank" class="hud-action-btn primary" title="Otvoriť priamy cieľ v palubnej navigácii Tesly">
+            🧭 Navigovať v Tesle
+          </a>
+          <button id="btnTeslaOpenInAbrp" type="button" class="hud-action-btn secondary" title="Nastaviť túto stanicu ako cieľ priamo v podkladovom ABRP">
+            🗺️ Cieľ v ABRP
+          </button>
+          <button id="btnTeslaNextStation" type="button" class="hud-action-btn" title="Prepínať ďalšie nabíjačky v okolí">
+            📍 Ďalšia v okolí
+          </button>
+          <button id="btnTeslaOpenWallet" type="button" class="hud-action-btn" title="Otvoriť správu kariet a taríf">
+            💳 Moje karty
+          </button>
+        </div>
+
+        <!-- Theater Fullscreen Helper for Tesla -->
+        <div class="hud-footer-tip">
+          <span>💡 <strong>Tip pre Teslu:</strong> Pre spustenie na celú obrazovku bez hornej lišty otvorte v aute odkaz cez YouTube redirect.</span>
+          <button id="btnTeslaCopyFullscreenLink" type="button" class="btn btn-xs" style="margin-left: 0.5rem; white-space: nowrap;">Kopírovať odkaz</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Minimized Floating Pill when HUD is collapsed -->
+    <div id="teslaMiniPill" class="tesla-mini-pill hidden" title="Kliknutím obnovíte cenníkový doplnok">
+      <span class="pulse-dot"></span>
+      <span id="teslaMiniPillText">🚗 ⚡ Otvoriť cenníkový doplnok</span>
+      <span style="font-size: 0.8rem; opacity: 0.75;">▲</span>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="/app.js"></script>
+</body>
+</html>

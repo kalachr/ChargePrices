@@ -1,0 +1,52 @@
+{
+  "version": 8,
+  "stationSeedVersion": 6,
+  "updatedAt": "2026-12-25T10:16:57.310Z",
+  "currencyRates": {
+    "EUR": 1,
+    "CZK": 24.47,
+    "PLN": 4.431365,
+    "GBP": 0.836925,
+    "CHF": 0.924827,
+    "HUF": 366.59176,
+    "DKK": 7.476321,
+    "SEK": 11.224771,
+    "NOK": 10.629887,
+    "RON": 5.348634,
+    "BGN": 1.959481,
+    "USD": 1.067859,
+    "AUD": 1.643826,
+    "BRL": 6.037503,
+    "CAD": 1.535517,
+    "CNY": 7.157063,
+    "HKD": 8.368673,
+    "ISK": 135.801099,
+    "XDR": 0.803771,
+    "INR": 99.149109,
+    "IDR": 19670.418006,
+    "ILS": 3.530515,
+    "JPY": 172.761932,
+    "MYR": 4.453139,
+    "MXN": 21.38986,
+    "NZD": 1.98733,
+    "PHP": 68.593373,
+    "SGD": 1.389551,
+    "ZAR": 18.998447,
+    "KRW": 1429.32243,
+    "THB": 36.354722,
+    "TRY": 54.986293
+  },
+  "registrySync": {
+    "autoSyncEnabled": true,
+    "intervalDays": 7,
+    "lastFullSyncAt": "2026-12-23T20:45:19.218Z",
+    "nextScheduledSyncAt": "2026-12-30T20:45:19.218Z",
+    "syncInProgress": false,
+    "lastSyncSummary": "100% overený multi-source snapshot: data.europa.eu + MPO ČR + Open Charge Map + OSM + BNetzA DE + SFOE CH"
+  },
+  "ollama": {
+    "baseUrl": "http://localhost:11434",
+    "model": "llama3.2:3b",
+    "timeoutMs": 25000
+  }
+}
