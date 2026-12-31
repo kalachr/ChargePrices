@@ -724,7 +724,40 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
     }, 250);
   };
 
-  // 6. Ensure default map center coordinates without reloading
+  // 6. Preserve custom base path (e.g. /ChargePrices) against SPA / Expo routing resets to '/'
+  try {
+    var initialPathname = window.location.pathname;
+    if (initialPathname && initialPathname !== '/') {
+      var origReplaceState = window.history.replaceState;
+      var origPushState = window.history.pushState;
+
+      var preserveBase = function(url) {
+        if (!url) return url;
+        try {
+          var target = new URL(url, window.location.href);
+          if (target.origin === window.location.origin) {
+            if (target.pathname === '/' || (initialPathname.match(/^\/(ChargePrices|ChargingPrices|ChargingPrice|abrp|tesla)/i) && target.pathname === '/')) {
+              target.pathname = initialPathname;
+              return target.pathname + target.search + target.hash;
+            }
+          }
+          return url;
+        } catch (_) {
+          return url;
+        }
+      };
+
+      window.history.replaceState = function(state, title, url) {
+        return origReplaceState.call(window.history, state, title, preserveBase(url));
+      };
+
+      window.history.pushState = function(state, title, url) {
+        return origPushState.call(window.history, state, title, preserveBase(url));
+      };
+    }
+  } catch (_) {}
+
+  // 6b. Ensure default map center coordinates without reloading
   try {
     var u = new URL(window.location.href);
     var init = window.__EV_HUD_INIT__ || {};

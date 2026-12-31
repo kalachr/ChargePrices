@@ -5169,17 +5169,22 @@ function initTeslaAbrpMode() {
   }
 
   function buildUnifiedTeslaScreenUrl(station = null) {
+    const basePath = window.location.pathname.startsWith('/ChargePrices')
+      ? '/ChargePrices'
+      : (window.location.pathname.startsWith('/ChargingPrices')
+          ? '/ChargingPrices'
+          : (window.location.pathname.startsWith('/abrp') ? '/abrp' : '/tesla'));
     if (station && Number.isFinite(Number(station.lat)) && Number.isFinite(Number(station.lng))) {
       const lat = Number(station.lat).toFixed(5);
       const lng = Number(station.lng).toFixed(5);
-      return `/tesla?lat=${lat}&lng=${lng}&station=${encodeURIComponent(station.id || '')}&center=${lat},${lng}&plan=coords:${lat},${lng}`;
+      return `${basePath}?lat=${lat}&lng=${lng}&station=${encodeURIComponent(station.id || '')}&center=${lat},${lng}&plan=coords:${lat},${lng}`;
     }
     if (appState.referencePoint && Number.isFinite(Number(appState.referencePoint.lat))) {
       const lat = Number(appState.referencePoint.lat).toFixed(5);
       const lng = Number(appState.referencePoint.lng).toFixed(5);
-      return `/tesla?lat=${lat}&lng=${lng}&center=${lat},${lng}`;
+      return `${basePath}?lat=${lat}&lng=${lng}&center=${lat},${lng}`;
     }
-    return '/tesla';
+    return basePath;
   }
 
   async function syncAbrpAuth() {

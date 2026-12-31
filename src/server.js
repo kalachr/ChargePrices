@@ -868,18 +868,10 @@ const server = http.createServer(async (req, res) => {
 
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     let pathname = parsedUrl.pathname;
-    // Normalize /abrp/ or /ChargingPrices/ subpath if reverse-proxied without path stripping
-    if (
-      (pathname.startsWith('/abrp/') && pathname !== '/abrp/') ||
-      (pathname.startsWith('/ChargingPrices/') && pathname !== '/ChargingPrices/') ||
-      (pathname.startsWith('/ChargingPrice/') && pathname !== '/ChargingPrice/')
-    ) {
-      const prefixLen = pathname.startsWith('/ChargingPrices/')
-        ? 15
-        : pathname.startsWith('/ChargingPrice/')
-        ? 14
-        : 5;
-      const sub = pathname.slice(prefixLen);
+    // Normalize /abrp/, /ChargePrices/, or /ChargingPrices/ subpath if reverse-proxied without path stripping
+    const subpathMatch = pathname.match(/^\/(ChargePrices|ChargingPrices|ChargingPrice|abrp)(\/.*)?$/i);
+    if (subpathMatch && subpathMatch[2] && subpathMatch[2] !== '/') {
+      const sub = subpathMatch[2];
       if (
         sub.startsWith('/api/') ||
         sub.startsWith('/settings') ||
@@ -2873,15 +2865,15 @@ const server = http.createServer(async (req, res) => {
     // 16. Server-Side ABRP Unified Screen (Zero Iframe!) & Static Asset Proxy
     // Primary View: Root URL '/' directly loads ABRP with HUD.
     // Secondary View: Settings and tables are available at '/settings', '/prehlad' or '?view=settings'
+    const isAbrpScreenPath =
+      pathname === '/' ||
+      pathname === '/tesla' ||
+      pathname === '/abrp' ||
+      pathname === '/abrp/' ||
+      /^\/(ChargePrices|ChargingPrices|ChargingPrice)(\/)?$/i.test(pathname);
+
     if (
-      (pathname === '/' ||
-       pathname === '/tesla' ||
-       pathname === '/abrp' ||
-       pathname === '/abrp/' ||
-       pathname === '/ChargingPrices' ||
-       pathname === '/ChargingPrices/' ||
-       pathname === '/ChargingPrice' ||
-       pathname === '/ChargingPrice/') &&
+      isAbrpScreenPath &&
       req.method === 'GET' &&
       query.view !== 'settings' &&
       query.view !== 'dashboard' &&

@@ -2980,7 +2980,12 @@
     const lng = Number(activeStation.lng).toFixed(5);
     const isMissing = isStationMissingInAbrp(activeStation);
     const stParam = isMissing ? '' : `&station=${encodeURIComponent(activeStation.id || '')}`;
-    window.location.href = `/tesla?lat=${lat}&lng=${lng}${stParam}&center=${lat},${lng}&plan=coords:${lat},${lng}`;
+    const currentBase = window.location.pathname.startsWith('/ChargePrices')
+      ? '/ChargePrices'
+      : (window.location.pathname.startsWith('/ChargingPrices')
+          ? '/ChargingPrices'
+          : (window.location.pathname.startsWith('/abrp') ? '/abrp' : '/tesla'));
+    window.location.href = `${currentBase}?lat=${lat}&lng=${lng}${stParam}&center=${lat},${lng}&plan=coords:${lat},${lng}`;
   });
 
   // Address Search & Quick Chips
@@ -3015,7 +3020,8 @@
     }
 
     try {
-      window.history.replaceState({}, '', `/?lat=${numLat.toFixed(5)}&lng=${numLng.toFixed(5)}`);
+      const currentPath = window.location.pathname && window.location.pathname !== '/' ? window.location.pathname : '/';
+      window.history.replaceState({}, '', `${currentPath}?lat=${numLat.toFixed(5)}&lng=${numLng.toFixed(5)}`);
     } catch (_) {}
 
     await loadInitialStations(numLat, numLng);
