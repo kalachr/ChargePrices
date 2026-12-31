@@ -335,6 +335,14 @@
               <option value="red">🔴 Iba Drahé (nad 15 Kč / 0.60 €/kWh)</option>
             </select>
 
+            <select id="mapFilterTimeLimit" style="max-width: 175px;" title="Filtrovať stanice podľa dostupných časových obmedzení státia / blokovacieho poplatku">
+              <option value="ALL">⏱️ Všetky časy státia</option>
+              <option value="3H">⏱️ ≥ 3 hodiny voľna (PRE AC)</option>
+              <option value="2H">⏱️ ≥ 2 hodiny voľna</option>
+              <option value="1H">⏱️ ≥ 1 hodina voľna (DC)</option>
+              <option value="UNLIMITED">⏱️ Bez obmedzenia / 0 Kč poplatok</option>
+            </select>
+
             <input type="search" id="mapSearchCity" placeholder="🔍 Rýchly filter názvu..." style="max-width: 175px;" />
 
             <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 600; color: #4ade80; cursor: pointer; white-space: nowrap;">

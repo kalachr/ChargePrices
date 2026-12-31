@@ -217,6 +217,106 @@ function getAbrpAuthStatus() {
   };
 }
 
+async function loginWithAbrpPassword(username, password) {
+  try {
+    const params = new URLSearchParams();
+    params.append('grant_type', 'password');
+    params.append('username', username);
+    params.append('password', password);
+    params.append('client_id', CLIENT_ID);
+    params.append('scope', AUTH_SCOPE);
+
+    const res = await fetch(`${OAUTH_ACCOUNTS_URL}/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      return { ok: false, status: res.status, error: errText || 'Neplatné prihlasovacie údaje do ABRP' };
+    }
+
+    const data = await res.json();
+    if (data.access_token) {
+      const jwt = decodeJwtPayload(data.access_token) || {};
+      const newSession = saveSession({
+        access_token: data.access_token,
+        id_token: data.id_token || null,
+        refresh_token: data.refresh_token || null,
+        expires_in: data.expires_in || 900,
+        token_type: data.token_type || 'Bearer',
+        name: jwt.name || username.split('@')[0],
+        email: jwt.email || username,
+        sub: jwt.sub || 'user',
+        lastRefreshedAt: new Date().toISOString()
+      });
+      return {
+        ok: true,
+        user: {
+          name: newSession.name,
+          email: newSession.email,
+          sub: newSession.sub,
+          vehicle: newSession.vehicle
+        },
+        accessToken: data.access_token,
+        refreshToken: data.refresh_token
+      };
+    }
+    return { ok: false, error: 'Chýba access_token v odpovedi ABRP' };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+function importAbrpToken(tokenInput) {
+  if (!tokenInput) return { ok: false, error: 'Prázdny token' };
+  let parsed = null;
+  if (typeof tokenInput === 'object') {
+    parsed = tokenInput;
+  } else {
+    const trimmed = String(tokenInput).trim();
+    if (trimmed.startsWith('{')) {
+      try { parsed = JSON.parse(trimmed); } catch (_) {}
+    } else if (trimmed.includes('.')) {
+      // Direct JWT access token
+      parsed = { access_token: trimmed };
+    }
+  }
+
+  if (!parsed || (!parsed.access_token && !parsed.refresh_token && !parsed.accessToken)) {
+    return { ok: false, error: 'Nepodarilo sa rozpoznať platný ABRP token' };
+  }
+
+  const at = parsed.access_token || parsed.accessToken;
+  const rt = parsed.refresh_token || parsed.refreshToken;
+  const it = parsed.id_token || parsed.idToken;
+  const jwt = decodeJwtPayload(at) || {};
+
+  const updated = saveSession({
+    access_token: at || inMemorySession?.access_token,
+    refresh_token: rt || inMemorySession?.refresh_token,
+    id_token: it || inMemorySession?.id_token,
+    name: jwt.name || inMemorySession?.name || DEFAULT_USER.name,
+    email: jwt.email || inMemorySession?.email || DEFAULT_USER.email,
+    sub: jwt.sub || inMemorySession?.sub || DEFAULT_USER.sub,
+    lastRefreshedAt: new Date().toISOString()
+  });
+
+  return {
+    ok: true,
+    user: {
+      name: updated.name,
+      email: updated.email,
+      sub: updated.sub,
+      vehicle: updated.vehicle
+    },
+    accessToken: updated.access_token,
+    refreshToken: updated.refresh_token
+  };
+}
+
 module.exports = {
   loadSession,
   saveSession,
@@ -226,5 +326,7 @@ module.exports = {
   isAccessTokenFresh,
   getLoginUrl,
   getAbrpAuthStatus,
+  loginWithAbrpPassword,
+  importAbrpToken,
   DEFAULT_USER
 };

@@ -14,6 +14,7 @@
   let speedFilter = 'ALL';
   const selectedSpeeds = new Set(['ALL']);
   let filterUnlimited = false;
+  let timeFilter = 'ALL';
   let simMinutes = 40;
   let targetCurrency = 'CZK';
   let nearbyStations = [];
@@ -320,7 +321,7 @@
     <div class="evu-header" id="evuDragHeader">
       <div class="evu-header-row">
         <div class="evu-brand">
-          <span class="evu-auth-dot syncing" id="evuAuthDot" title="ABRP Účet"></span>
+          <span class="evu-auth-dot syncing" id="evuAuthDot" title="Kliknite pre synchronizáciu alebo prihlásenie ABRP (mobil/PC)" style="cursor:pointer;"></span>
           <span style="font-weight:800; font-size:13px; color:#38bdf8;">⚡ EV Ceny</span>
         </div>
         <div class="evu-hdr-btns">
@@ -333,7 +334,7 @@
         </div>
       </div>
       <div class="evu-user-row">
-        <span id="evuAuthLabel" class="evu-user-pill" title="Prepojený ABRP profil">${escapeHtml(initialUserLabel)}</span>
+        <span id="evuAuthLabel" class="evu-user-pill" title="Kliknite pre synchronizáciu alebo prihlásenie ABRP (mobil/PC)" style="cursor:pointer;">${escapeHtml(initialUserLabel)}</span>
       </div>
     </div>
 
@@ -358,6 +359,13 @@
           <button type="button" class="evu-chip" data-speed="DC_200">do 200 kW</button>
           <button type="button" class="evu-chip" data-speed="DC_GT200">nad 200 kW</button>
           <button type="button" class="evu-chip evu-chip-unlimited" id="evuFilterUnlimitedChip" data-filter="unlimited" title="Filtrovať iba stanice s nabíjaním bez obmedzenia / bez blokovacieho poplatku">⏱️ Bez obmedzenia</button>
+        </div>
+        <div class="evu-chips-label" style="font-size:10px; color:#94a3b8; margin-top:5px; margin-bottom:2px; display:flex; justify-content:space-between; align-items:center;">
+          <span>⏱️ Dynamické časové obmedzenia:</span>
+          <span id="evuTimeFilterActiveLabel" style="color:#38bdf8; font-weight:700;">Všetky časy</span>
+        </div>
+        <div class="evu-chips" id="evuTimeFilterChips" style="margin-top:2px; flex-wrap:wrap; gap:3px;">
+          <button type="button" class="evu-chip active" data-time="ALL">⏱️ Všetky časy</button>
         </div>
       </div>
 
@@ -432,6 +440,7 @@
         <span id="evuMiniText" style="font-weight:700; font-size:11px; color:#38bdf8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">EV Cenník</span>
       </div>
       <div style="display:flex; align-items:center; gap:4px;">
+        <button type="button" class="evu-btn" id="evuMiniBtnAbrpAuth" title="ABRP mobilná synchronizácia a prihlásenie" style="padding:2px 6px; font-size:12px;">⚡</button>
         <button type="button" class="evu-btn" id="evuMiniBtnAccounts" title="Dodávateľské účty (Tesla, E.ON, PRE...)" style="padding:2px 6px; font-size:12px;">🔐</button>
         <button type="button" class="evu-btn" id="evuMiniBtnFavs" title="Zobraziť obľúbené stanice" style="padding:2px 6px; font-size:12px;">⭐</button>
         <button type="button" class="evu-btn" id="evuMiniBtnExpand" title="Rozbaliť celý HUD panel" style="padding:2px 7px; font-size:11px; font-weight:700;">▲</button>
@@ -451,6 +460,9 @@
       <button type="button" class="evu-chip" data-speed="DC_200" style="padding:2px 5px; font-size:9.5px;">do 200kW</button>
       <button type="button" class="evu-chip" data-speed="DC_GT200" style="padding:2px 5px; font-size:9.5px;">nad 200kW</button>
       <button type="button" class="evu-chip evu-chip-unlimited" id="evuMiniFilterUnlimitedChip" data-filter="unlimited" title="Filtrovať iba stanice bez blokovacieho poplatku" style="padding:2px 5px; font-size:9.5px;">⏱️ Bez obmedzenia</button>
+    </div>
+    <div class="evu-chips" id="evuMiniTimeChips" style="margin-top:2px; flex-wrap:wrap; gap:3px;">
+      <button type="button" class="evu-chip active" data-time="ALL" style="padding:2px 5px; font-size:9.5px;">⏱️ Všetky časy</button>
     </div>
   `;
 
@@ -1378,6 +1390,301 @@
   miniPill.classList.add('visible');
   document.body.classList.add('ev-hud-minimized');
 
+  function openAbrpAuthSyncModal() {
+    let modalOverlay = document.getElementById('evAbrpAuthSyncModal');
+    if (!modalOverlay) {
+      modalOverlay = document.createElement('div');
+      modalOverlay.id = 'evAbrpAuthSyncModal';
+      modalOverlay.className = 'ev-modal-overlay';
+      document.body.appendChild(modalOverlay);
+    }
+
+    async function loadAndRenderContent() {
+      modalOverlay.innerHTML = `
+        <div class="ev-modal-content" style="max-width:480px;">
+          <div class="ev-modal-header">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:20px;">⚡</span>
+              <div>
+                <span style="font-weight:700; font-size:14px; color:#38bdf8;">ABRP Prihlásenie & Mobilná synchronizácia</span>
+                <div style="font-size:11px; color:#94a3b8;">Prihlásenie na mobile bez obmedzení bookmarkletov a popupov</div>
+              </div>
+            </div>
+            <button type="button" class="evu-btn" id="evAbrpModalClose" style="padding:2px 8px; font-weight:700;">✕</button>
+          </div>
+          <div class="ev-modal-body" id="evAbrpModalBody">
+            <div style="text-align:center; padding:20px; color:#94a3b8;">⏳ Načítavam stav ABRP účtu...</div>
+          </div>
+        </div>
+      `;
+
+      modalOverlay.style.display = 'flex';
+      document.getElementById('evAbrpModalClose')?.addEventListener('click', () => {
+        modalOverlay.style.display = 'none';
+      });
+
+      const body = document.getElementById('evAbrpModalBody');
+      try {
+        const res = await fetch('/api/abrp/auth');
+        const authData = await res.json();
+        const isServerAuth = Boolean(authData.authenticated);
+        const serverUser = authData.user?.name || authData.user?.email || 'Neznámy používateľ';
+        const serverVeh = authData.vehicle?.name || 'Tesla Model 3 LFP';
+
+        body.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="background:rgba(56, 189, 248, 0.08); border:1px solid rgba(56, 189, 248, 0.25); border-radius:8px; padding:12px;">
+              <div style="font-size:12px; font-weight:700; color:#38bdf8; margin-bottom:4px;">🌐 Stav ABRP účtu na serveri</div>
+              <div style="font-size:11.5px; color:#e2e8f0; line-height:1.4;">
+                ${isServerAuth
+                  ? `✅ <b>Overený účet:</b> ${escapeHtml(serverUser)}<br/>🚗 <b>Vozidlo:</b> ${escapeHtml(serverVeh)}`
+                  : `⚠️ Na serveri zatiaľ nie je uložená overená relácia.`
+                }
+              </div>
+              <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">
+                Tento profil obsahuje vaše trasy, vozidlo a overené nastavenia z ABRP.
+              </div>
+            </div>
+
+            <div style="background:rgba(30, 41, 59, 0.7); border:1px solid rgba(255,255,255,0.1); border-radius:8px; padding:12px;">
+              <div style="font-size:12px; font-weight:700; color:#f1f5f9; margin-bottom:6px;">📱 1-Klik Synchronizácia do mobilu</div>
+              <p style="font-size:11px; color:#94a3b8; margin:0 0 10px 0; line-height:1.4;">
+                Mobilné prehliadače (iOS Safari, Chrome) blokujú bookmarklety v záložkách. Kliknutím na tlačidlo nižšie sa overená relácia okamžite zosynchronizuje priamo do vášho mobilného prehliadača bez potreby zadávať heslá.
+              </p>
+              <button type="button" class="evu-btn evu-btn-primary" id="btnSyncAbrpNow" style="width:100%; justify-content:center; padding:9px 12px; font-size:12px; font-weight:700;">
+                ⚡ Synchronizovať ABRP účet do tohto zariadenia
+              </button>
+              <div id="syncAbrpStatus" style="font-size:11px; margin-top:6px; display:none; text-align:center;"></div>
+            </div>
+
+            <details style="background:rgba(15, 23, 42, 0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px; font-size:11.5px;">
+              <summary style="cursor:pointer; color:#38bdf8; font-weight:600;">🔑 Priame prihlásenie cez heslo ABRP</summary>
+              <form id="abrpDirectLoginForm" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                <div>
+                  <label style="font-size:10px; color:#94a3b8; display:block; margin-bottom:2px;">Email k ABRP účtu:</label>
+                  <input type="email" id="abrpDirectUsername" class="evu-input" style="width:100%; box-sizing:border-box;" placeholder="meno@domena.sk" value="${isServerAuth ? escapeHtml(authData.user?.email || '') : ''}" required />
+                </div>
+                <div>
+                  <label style="font-size:10px; color:#94a3b8; display:block; margin-bottom:2px;">Heslo k ABRP účtu:</label>
+                  <input type="password" id="abrpDirectPassword" class="evu-input" style="width:100%; box-sizing:border-box;" placeholder="••••••••" required />
+                </div>
+                <button type="submit" class="evu-btn" id="btnDirectLoginSubmit" style="justify-content:center; background:#0284c7; color:#fff; font-weight:600; padding:6px 12px;">
+                  Prihlásiť sa a uložiť reláciu
+                </button>
+                <div id="directLoginStatus" style="font-size:11px; display:none; text-align:center;"></div>
+              </form>
+            </details>
+
+            <details style="background:rgba(15, 23, 42, 0.6); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:8px 12px; font-size:11.5px;">
+              <summary style="cursor:pointer; color:#94a3b8;">📋 Manuálny import tokenu / relácie</summary>
+              <form id="abrpTokenImportForm" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                <div>
+                  <label style="font-size:10px; color:#94a3b8; display:block; margin-bottom:2px;">Vložte id_token alebo session JSON:</label>
+                  <textarea id="abrpTokenInput" class="evu-input" rows="3" style="width:100%; box-sizing:border-box; font-family:monospace; font-size:10px;" placeholder="ey... alebo { 'token': ... }"></textarea>
+                </div>
+                <button type="submit" class="evu-btn" style="justify-content:center; padding:6px 12px;">
+                  Uložiť importovaný token
+                </button>
+                <div id="tokenImportStatus" style="font-size:11px; display:none; text-align:center;"></div>
+              </form>
+            </details>
+          </div>
+        `;
+
+        // Wire 1-Click Sync Button
+        document.getElementById('btnSyncAbrpNow')?.addEventListener('click', async () => {
+          const btn = document.getElementById('btnSyncAbrpNow');
+          const statusEl = document.getElementById('syncAbrpStatus');
+          if (btn) btn.disabled = true;
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#38bdf8';
+            statusEl.textContent = '⏳ Prebieha synchronizácia so serverom...';
+          }
+
+          try {
+            const syncRes = await fetch('/api/abrp/auth/sync', { method: 'POST' });
+            const syncData = await syncRes.json();
+            if (!syncRes.ok || !syncData.ok || !syncData.session) {
+              throw new Error(syncData.error || 'Server neposkytol platnú reláciu ABRP.');
+            }
+
+            const session = syncData.session;
+            try {
+              localStorage.setItem('abrp.auth.session', JSON.stringify(session));
+              if (session.idToken) localStorage.setItem('abrp_id_token', session.idToken);
+              if (session.user) localStorage.setItem('abrp_user', JSON.stringify(session.user));
+            } catch (_) {}
+
+            window.dispatchEvent(new CustomEvent('ev-abrp-session-loaded', { detail: { result: session } }));
+            markUserVerified(session.user, session.vehicles);
+
+            if (statusEl) {
+              statusEl.style.color = '#4ade80';
+              statusEl.innerHTML = '✅ <b>Úspešne zosynchronizované!</b> ABRP účet je aktívny.';
+            }
+
+            setTimeout(() => {
+              modalOverlay.style.display = 'none';
+            }, 1200);
+          } catch (err) {
+            if (statusEl) {
+              statusEl.style.color = '#ef4444';
+              statusEl.textContent = '❌ ' + err.message;
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+
+        // Wire Direct Login Form
+        document.getElementById('abrpDirectLoginForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('btnDirectLoginSubmit');
+          const statusEl = document.getElementById('directLoginStatus');
+          const username = document.getElementById('abrpDirectUsername')?.value?.trim();
+          const password = document.getElementById('abrpDirectPassword')?.value;
+          if (!username || !password) return;
+
+          if (btn) btn.disabled = true;
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#38bdf8';
+            statusEl.textContent = '⏳ Prihlasujem k ABRP serverom...';
+          }
+
+          try {
+            const lRes = await fetch('/api/abrp/auth/login-direct', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username, password })
+            });
+            const lData = await lRes.json();
+            if (!lRes.ok || !lData.ok || !lData.session) {
+              throw new Error(lData.error || 'Prihlásenie zlyhalo. Skontrolujte heslo.');
+            }
+
+            const session = lData.session;
+            try {
+              localStorage.setItem('abrp.auth.session', JSON.stringify(session));
+            } catch (_) {}
+            window.dispatchEvent(new CustomEvent('ev-abrp-session-loaded', { detail: { result: session } }));
+            markUserVerified(session.user, session.vehicles);
+
+            if (statusEl) {
+              statusEl.style.color = '#4ade80';
+              statusEl.innerHTML = '✅ <b>Prihlásenie úspešné!</b> Relácia bola uložená.';
+            }
+
+            setTimeout(() => {
+              modalOverlay.style.display = 'none';
+            }, 1200);
+          } catch (err) {
+            if (statusEl) {
+              statusEl.style.color = '#ef4444';
+              statusEl.textContent = '❌ ' + err.message;
+            }
+          } finally {
+            if (btn) btn.disabled = false;
+          }
+        });
+
+        // Wire Token Import Form
+        document.getElementById('abrpTokenImportForm')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const statusEl = document.getElementById('tokenImportStatus');
+          const tokenInput = document.getElementById('abrpTokenInput')?.value?.trim();
+          if (!tokenInput) return;
+
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#38bdf8';
+            statusEl.textContent = '⏳ Overujem token...';
+          }
+
+          try {
+            const iRes = await fetch('/api/abrp/auth/import', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ token: tokenInput })
+            });
+            const iData = await iRes.json();
+            if (!iRes.ok || !iData.ok || !iData.session) {
+              throw new Error(iData.error || 'Neplatný token.');
+            }
+
+            const session = iData.session;
+            try {
+              localStorage.setItem('abrp.auth.session', JSON.stringify(session));
+            } catch (_) {}
+            window.dispatchEvent(new CustomEvent('ev-abrp-session-loaded', { detail: { result: session } }));
+            markUserVerified(session.user, session.vehicles);
+
+            if (statusEl) {
+              statusEl.style.color = '#4ade80';
+              statusEl.innerHTML = '✅ <b>Token úspešne importovaný!</b>';
+            }
+
+            setTimeout(() => {
+              modalOverlay.style.display = 'none';
+            }, 1200);
+          } catch (err) {
+            if (statusEl) {
+              statusEl.style.color = '#ef4444';
+              statusEl.textContent = '❌ ' + err.message;
+            }
+          }
+        });
+
+      } catch (err) {
+        body.innerHTML = `<div style="color:#ef4444; padding:16px; text-align:center;">Chyba: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) modalOverlay.style.display = 'none';
+    });
+
+    loadAndRenderContent();
+  }
+
+  document.getElementById('evuAuthDot')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAbrpAuthSyncModal();
+  });
+  document.getElementById('evuAuthLabel')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAbrpAuthSyncModal();
+  });
+  document.getElementById('evuMiniBtnAbrpAuth')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAbrpAuthSyncModal();
+  });
+
+  // Background Auto-sync ABRP Session for Mobile & Standalone browsers
+  async function autoSyncAbrpMobileSession() {
+    try {
+      const res = await fetch('/api/abrp/auth/sync', { method: 'POST' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.ok && data.session) {
+          const sess = data.session;
+          try {
+            localStorage.setItem('abrp.auth.session', JSON.stringify(sess));
+            if (sess.idToken) localStorage.setItem('abrp_id_token', sess.idToken);
+            if (sess.user) localStorage.setItem('abrp_user', JSON.stringify(sess.user));
+          } catch (_) {}
+          markUserVerified(sess.user, sess.vehicles);
+          window.dispatchEvent(new CustomEvent('ev-abrp-session-loaded', { detail: { result: sess } }));
+          console.log('[EV HUD] ABRP mobile session auto-synced from server:', sess.user?.name || sess.user?.email);
+        }
+      }
+    } catch (e) {
+      console.warn('[EV HUD] ABRP mobile auto-sync info:', e.message);
+    }
+  }
+  autoSyncAbrpMobileSession();
+
   // Live ABRP Session Confirmation Listeners
   function markUserVerified(userObj, vehiclesArr) {
     const dot = document.getElementById('evuAuthDot');
@@ -1685,11 +1992,195 @@
 
   function stationMatchesFilter(st, priceInfo, filter) {
     if (!stationMatchesSpeedFilter(st, priceInfo, filter)) return false;
-    if (filterUnlimited) {
-      const idle = getStationIdleInfo(st, priceInfo, filter);
+    const idle = getStationIdleInfo(st, priceInfo, filter);
+    if (timeFilter === 'UNLIMITED' || filterUnlimited) {
       if (!idle.isUnlimited) return false;
+    } else if (timeFilter && timeFilter !== 'ALL' && timeFilter.startsWith('TIME_')) {
+      const reqMin = Number(timeFilter.replace('TIME_', ''));
+      if (reqMin > 0) {
+        if (!idle.isUnlimited) {
+          const fm = Number(idle.freeMin != null ? idle.freeMin : (priceInfo?.freeMin ?? 0));
+          const rawSp = Array.isArray(priceInfo?.speedPrices) ? priceInfo.speedPrices : null;
+          const matchingSp = rawSp ? filterSpeedPrices(rawSp, filter) : null;
+          const hasSpeedWithFreeTime = matchingSp && matchingSp.some(sp => sp.isUnlimited || Number(sp.freeMin) >= reqMin);
+          if (fm < reqMin && !hasSpeedWithFreeTime) {
+            return false;
+          }
+        }
+      }
     }
     return true;
+  }
+
+  // Dynamically inspect all stations on screen and build smart time limit filter chips
+  function updateDynamicTimeFilters(pins) {
+    const timeChipsContainer = document.getElementById('evuTimeFilterChips');
+    const miniTimeChipsContainer = document.getElementById('evuMiniTimeChips');
+    const activeLabelEl = document.getElementById('evuTimeFilterActiveLabel');
+
+    if (!pins || pins.length === 0) {
+      if (timeChipsContainer) timeChipsContainer.innerHTML = '<button type="button" class="evu-chip active" data-time="ALL">⏱️ Všetky časy (0)</button>';
+      if (miniTimeChipsContainer) miniTimeChipsContainer.innerHTML = '<button type="button" class="evu-chip active" data-time="ALL" style="padding:2px 5px; font-size:9.5px;">⏱️ Všetky (0)</button>';
+      if (activeLabelEl) activeLabelEl.textContent = 'Všetky časy';
+      return;
+    }
+
+    let unlimitedCount = 0;
+    const timeLimitsMap = new Map(); // minMinutes -> { minMinutes, operators: Set, totalStations: 0 }
+
+    pins.forEach((pin) => {
+      const st = pin.station;
+      const pi = pin.priceInfo;
+      const idle = getStationIdleInfo(st, pi, speedFilter);
+      if (idle.isUnlimited) unlimitedCount++;
+
+      const rawOp = (st?.operator || st?.network || pi?.bestOperator || '').replace(/^(Tesla|ČEZ|E\.ON|PRE|Lidl|ZSE|IONITY|Olife|MOL|OMV).*/i, '$1').trim();
+
+      const distinctFreeMins = new Set();
+      if (idle.freeMin != null && Number(idle.freeMin) > 0) {
+        distinctFreeMins.add(Number(idle.freeMin));
+      }
+      if (Array.isArray(pi?.speedPrices)) {
+        pi.speedPrices.forEach(sp => {
+          if (sp.freeMin != null && Number(sp.freeMin) > 0) {
+            distinctFreeMins.add(Number(sp.freeMin));
+          }
+        });
+      }
+
+      distinctFreeMins.forEach(fm => {
+        if (!timeLimitsMap.has(fm)) {
+          timeLimitsMap.set(fm, { minMinutes: fm, operators: new Set(), totalStations: 0 });
+        }
+        const entry = timeLimitsMap.get(fm);
+        if (rawOp) entry.operators.add(rawOp);
+      });
+    });
+
+    // Compute cumulative matching count: how many stations allow staying at least X minutes (or unlimited)?
+    timeLimitsMap.forEach((entry, fm) => {
+      let matchCount = 0;
+      pins.forEach((pin) => {
+        const idle = getStationIdleInfo(pin.station, pin.priceInfo, speedFilter);
+        if (idle.isUnlimited) {
+          matchCount++;
+          return;
+        }
+        const stFm = Number(idle.freeMin != null ? idle.freeMin : (pin.priceInfo?.freeMin ?? 0));
+        const rawSp = Array.isArray(pin.priceInfo?.speedPrices) ? pin.priceInfo.speedPrices : null;
+        const matchingSp = rawSp ? filterSpeedPrices(rawSp, speedFilter) : null;
+        const hasSpFree = matchingSp && matchingSp.some(sp => sp.isUnlimited || Number(sp.freeMin) >= fm);
+        if (stFm >= fm || hasSpFree) {
+          matchCount++;
+        }
+      });
+      entry.totalStations = matchCount;
+    });
+
+    // Sort time limits descending (longest stay first, e.g. 480m (8h), 180m (3h), 120m (2h), 90m, 60m...)
+    const sortedLimits = Array.from(timeLimitsMap.values())
+      .filter(entry => entry.totalStations > 0)
+      .sort((a, b) => b.minMinutes - a.minMinutes);
+
+    // Build filter items
+    const filterItems = [
+      { id: 'ALL', label: `⏱️ Všetky časy (${pins.length})`, miniLabel: `Všetky (${pins.length})` }
+    ];
+
+    if (unlimitedCount > 0) {
+      filterItems.push({
+        id: 'UNLIMITED',
+        label: `⏱️ Bez poplatku (${unlimitedCount})`,
+        miniLabel: `Bez popl. (${unlimitedCount})`,
+        isUnlimited: true
+      });
+    }
+
+    sortedLimits.forEach(lim => {
+      const h = lim.minMinutes >= 60 ? (lim.minMinutes % 60 === 0 ? (lim.minMinutes / 60) + 'h' : (lim.minMinutes / 60).toFixed(1) + 'h') : `${lim.minMinutes}m`;
+      const opArr = Array.from(lim.operators).filter(Boolean).slice(0, 2);
+      const opText = opArr.length > 0 ? ` (${opArr.join('/')})` : '';
+      filterItems.push({
+        id: `TIME_${lim.minMinutes}`,
+        label: `⏱️ ≥ ${h}${opText} (${lim.totalStations})`,
+        miniLabel: `≥ ${h} (${lim.totalStations})`,
+        isTimeLimit: true
+      });
+    });
+
+    // If currently selected timeFilter is not in available items and not ALL, reset to ALL
+    if (timeFilter !== 'ALL' && !filterItems.some(it => it.id === timeFilter)) {
+      timeFilter = 'ALL';
+    }
+
+    // Render HTML chips for expanded HUD
+    if (timeChipsContainer) {
+      timeChipsContainer.innerHTML = filterItems.map(it => {
+        const isActive = timeFilter === it.id;
+        const extraCls = it.isUnlimited ? 'evu-chip-unlimited' : (it.isTimeLimit ? 'evu-chip-time' : '');
+        return `<button type="button" class="evu-chip ${extraCls} ${isActive ? 'active' : ''}" data-time="${escapeHtml(it.id)}">${escapeHtml(it.label)}</button>`;
+      }).join('');
+
+      timeChipsContainer.querySelectorAll('button[data-time]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          setTimeFilter(btn.getAttribute('data-time') || 'ALL');
+        });
+      });
+    }
+
+    // Render HTML chips for mini HUD
+    if (miniTimeChipsContainer) {
+      miniTimeChipsContainer.innerHTML = filterItems.map(it => {
+        const isActive = timeFilter === it.id;
+        const extraCls = it.isUnlimited ? 'evu-chip-unlimited' : (it.isTimeLimit ? 'evu-chip-time' : '');
+        return `<button type="button" class="evu-chip ${extraCls} ${isActive ? 'active' : ''}" data-time="${escapeHtml(it.id)}" style="padding:2px 5px; font-size:9.5px;">${escapeHtml(it.miniLabel)}</button>`;
+      }).join('');
+
+      miniTimeChipsContainer.querySelectorAll('button[data-time]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          setTimeFilter(btn.getAttribute('data-time') || 'ALL');
+        });
+      });
+    }
+
+    // Update active label text
+    if (activeLabelEl) {
+      const activeItem = filterItems.find(it => it.id === timeFilter) || filterItems[0];
+      activeLabelEl.textContent = activeItem.label.replace('⏱️ ', '');
+    }
+  }
+
+  function setTimeFilter(newTime) {
+    timeFilter = newTime || 'ALL';
+    filterUnlimited = (timeFilter === 'UNLIMITED');
+
+    // Sync button active classes
+    document.querySelectorAll('#evuTimeFilterChips button[data-time], #evuMiniTimeChips button[data-time]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-time') === timeFilter);
+    });
+
+    const b1 = document.getElementById('evuFilterUnlimitedChip');
+    const b2 = document.getElementById('evuMiniFilterUnlimitedChip');
+    if (b1) b1.classList.toggle('active', filterUnlimited);
+    if (b2) b2.classList.toggle('active', filterUnlimited);
+
+    const activeLabelEl = document.getElementById('evuTimeFilterActiveLabel');
+    if (activeLabelEl) {
+      const activeBtn = document.querySelector(`#evuTimeFilterChips button[data-time="${timeFilter}"]`);
+      if (activeBtn) activeLabelEl.textContent = activeBtn.textContent.replace('⏱️ ', '');
+    }
+
+    const mapFilterSelect = document.getElementById('mapFilterTimeLimit');
+    if (mapFilterSelect) {
+      mapFilterSelect.value = timeFilter === 'ALL' ? 'ALL' : (timeFilter === 'UNLIMITED' ? 'UNLIMITED' : timeFilter);
+    }
+
+    applySpeedFilterToPins();
+    updatePinPositions();
   }
 
   // Check if a station from external DBs (Electroverse, OCM, MPO, OSM) is missing in ABRP's native map layer
@@ -2020,23 +2511,73 @@
             merged.push(r);
           }
         }
-        merged.sort((a, b) => {
-          const aSup = a.isSupported !== false && a.supported !== false;
-          const bSup = b.isSupported !== false && b.supported !== false;
-          if (aSup && !bSup) return -1;
-          if (!aSup && bSup) return 1;
-          const aTot = Number(a.totalPrice ?? a.totalCostConverted ?? 9999);
-          const bTot = Number(b.totalPrice ?? b.totalCostConverted ?? 9999);
-          return aTot - bTot;
-        });
         rankings = merged;
       }
 
+      // Merge all available providers from cachedEntry.allOperators
+      if (Array.isArray(cachedEntry?.allOperators) && cachedEntry.allOperators.length > 0) {
+        if (!rankings || rankings.length === 0) {
+          rankings = cachedEntry.allOperators.map(op => ({
+            cardName: op.operator,
+            provider: op.operator,
+            tariffName: op.tariff,
+            isSupported: op.isSupported !== false,
+            supported: op.isSupported !== false,
+            rateKwhTarget: op.pricePerKwh,
+            priceKwhTarget: op.pricePerKwh,
+            rateKwh: op.pricePerKwh,
+            totalPrice: op.totalPrice,
+            totalCostConverted: op.totalPrice,
+            unsupportedReason: op.unsupportedReason
+          }));
+        } else {
+          for (const op of cachedEntry.allOperators) {
+            const opName = String(op.operator || '').toLowerCase();
+            const exists = rankings.some(r => {
+              const rName = String(r.cardName || r.provider || '').toLowerCase();
+              return rName.includes(opName.slice(0, 5)) || opName.includes(rName.slice(0, 5));
+            });
+            if (!exists) {
+              rankings.push({
+                cardName: op.operator,
+                provider: op.operator,
+                tariffName: op.tariff,
+                isSupported: op.isSupported !== false,
+                supported: op.isSupported !== false,
+                rateKwhTarget: op.pricePerKwh,
+                priceKwhTarget: op.pricePerKwh,
+                rateKwh: op.pricePerKwh,
+                totalPrice: op.totalPrice,
+                totalCostConverted: op.totalPrice,
+                unsupportedReason: op.unsupportedReason
+              });
+            }
+          }
+        }
+      }
+
+      // Sort all rankings: supported cards first (by lowest price), then unsupported cards
+      rankings.sort((a, b) => {
+        const aSup = a.isSupported !== false && a.supported !== false;
+        const bSup = b.isSupported !== false && b.supported !== false;
+        if (aSup && !bSup) return -1;
+        if (!aSup && bSup) return 1;
+        const aTot = Number(a.totalPrice ?? a.totalCostConverted ?? (a.rateKwhTarget ? a.rateKwhTarget * simKwh : 9999));
+        const bTot = Number(b.totalPrice ?? b.totalCostConverted ?? (b.rateKwhTarget ? b.rateKwhTarget * simKwh : 9999));
+        return aTot - bTot;
+      });
+
       const supportedRankings = rankings.filter(r => r.isSupported !== false && r.supported !== false);
 
-      if (rankings.length > 0 && supportedRankings.length > 0) {
-        const best = supportedRankings[0] || compareData?.cheapest || rankings[0];
-        const totalVal = Number(best.totalPrice ?? best.totalCostConverted ?? best.totalConverted ?? best.totalCost ?? 0);
+      if (rankings.length > 0 || (cachedEntry && cachedEntry.bestPricePerKwh)) {
+        const best = supportedRankings[0] || rankings[0] || {
+          cardName: cachedEntry.bestOperator || 'Najlacnejšia karta',
+          tariffName: cachedEntry.bestTariff || '',
+          rateKwhTarget: cachedEntry.bestPricePerKwh,
+          totalPrice: cachedEntry.bestTotalPrice,
+          isSupported: true
+        };
+        const totalVal = Number(best.totalPrice ?? best.totalCostConverted ?? best.totalConverted ?? best.totalCost ?? (best.rateKwhTarget ? best.rateKwhTarget * simKwh : 0));
         const perKwhVal = Number(best.rateKwhTarget ?? best.priceKwhTarget ?? best.rateKwh ?? (simKwh > 0 ? totalVal / simKwh : (best.pricePerKwh || 0)));
         const czkPerKwh = targetCurrency === 'EUR' ? perKwhVal * 24.5 : perKwhVal;
         const tierInfo = getPriceTier(czkPerKwh);
@@ -2100,20 +2641,24 @@
         updateFavoriteButtonState();
 
         if (tbody) {
-          tbody.innerHTML = rankings.slice(0, 8).map((r, idx) => {
+          tbody.innerHTML = rankings.slice(0, 12).map((r, idx) => {
             const isSupported = r.isSupported !== false && r.supported !== false;
             const tot = Number(r.totalPrice ?? r.totalCostConverted ?? r.totalConverted ?? r.totalCost ?? 0);
             const pk = Number(r.rateKwhTarget ?? r.priceKwhTarget ?? r.rateKwh ?? (simKwh > 0 ? tot / simKwh : (r.pricePerKwh || 0)));
             const tCzk = targetCurrency === 'EUR' ? pk * 24.5 : pk;
             const ti = isSupported && pk > 0 ? getPriceTier(tCzk) : { tier: 'gray', label: '⚪' };
-            const priceStr = isSupported && pk > 0 ? `${pk.toFixed(2)} ${escapeHtml(targetCurrency)}/kWh` : '--';
+            const isWinner = idx === 0 && isSupported;
+            const priceStr = isSupported && pk > 0
+              ? `${pk.toFixed(2)} ${escapeHtml(targetCurrency)}/kWh`
+              : `<span class="evu-badge-unsupported" style="color:#ef4444; font-size:10px; font-weight:600;">🚫 Bez roamingu</span>`;
             return `
-              <tr class="evu-row-tier-${ti.tier}">
-                <td style="font-weight:${idx === 0 && isSupported ? '700' : '400'}; color:${idx === 0 && isSupported ? '#38bdf8' : (isSupported ? '#f1f5f9' : '#94a3b8')};">
+              <tr class="${isWinner ? 'evu-row-top ' : ''}${isSupported ? 'evu-row-tier-' + ti.tier : 'evu-row-unsupported'}">
+                <td style="font-weight:${isWinner ? '700' : '400'}; color:${isWinner ? '#38bdf8' : (isSupported ? '#f1f5f9' : '#94a3b8')};">
+                  ${isWinner ? '<span class="evu-badge-top" style="background:#0284c7; color:#fff; border-radius:4px; padding:1px 4px; font-size:9.5px; font-weight:700; margin-right:4px;">🏆 TOP</span>' : ''}
                   ${escapeHtml(r.cardName || r.provider)}
                   ${r.tariffName ? `<small style="display:block; opacity:0.7; font-size:10px;">${escapeHtml(r.tariffName)}</small>` : ''}
                 </td>
-                <td style="font-weight:${isSupported ? '700' : '400'};">${priceStr}</td>
+                <td style="text-align:right; font-weight:${isWinner ? '700' : (isSupported ? '600' : '400')};">${priceStr}</td>
               </tr>
             `;
           }).join('');
@@ -2121,7 +2666,7 @@
       } else {
         activePriceInfo = null;
         updateFavoriteButtonState();
-        if (tbody) tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; padding:10px; opacity:0.7;">Žiadne aktívne karty v peňaženke pre túto sieť.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; padding:10px; opacity:0.7;">Žiadne dostupné ceny pre túto sieť.</td></tr>`;
       }
     } catch (err) {
       console.error('[EV HUD] updateStationPricingUI error:', err);
@@ -3037,6 +3582,7 @@
       });
 
       updatePinPositions();
+      updateDynamicTimeFilters(renderedPins);
     } catch (err) {
       console.warn('[ABRP Map Price Overlay] Error:', err);
     } finally {
@@ -3100,6 +3646,7 @@
       map.on('pitch', updatePinPositions);
       map.on('resize', () => {
         updatePinPositions();
+        updateDynamicTimeFilters(renderedPins);
         debouncedRefreshMapPriceTags();
       });
       map.on('moveend', debounce(refreshMapPriceTags, 250));

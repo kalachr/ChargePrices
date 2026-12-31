@@ -1824,6 +1824,7 @@ function getFilteredStations() {
   const network = document.getElementById('mapFilterNetwork')?.value || '';
   const tech = document.getElementById('mapFilterTech')?.value || 'ALL';
   const priceTier = document.getElementById('mapFilterPriceTier')?.value || 'ALL';
+  const timeLimit = document.getElementById('mapFilterTimeLimit')?.value || 'ALL';
   const citySearch = stripDiacriticsClient((document.getElementById('mapSearchCity')?.value || '').trim());
   const onlyFree = document.getElementById('mapFilterOnlyFree')?.checked === true;
   const ref = appState.referencePoint;
@@ -1879,6 +1880,21 @@ function getFilteredStations() {
     .filter((st) => {
       if (priceTier !== 'ALL' && st.computedTier !== priceTier) {
         return false;
+      }
+      if (timeLimit !== 'ALL') {
+        const best = st.computedBest;
+        const fm = Number(best?.freeMinutes != null ? best.freeMinutes : (st.freeMin != null ? st.freeMin : 0));
+        const ov = Number(best?.overtimeRateMin != null ? best.overtimeRateMin : (best?.overtimeVat != null ? best.overtimeVat : (st.overtimeRateMin || 0)));
+        const isUnlimited = ov === 0 || fm >= 480 || !Number.isFinite(fm) || Boolean(st.isUnlimited);
+        if (timeLimit === 'UNLIMITED') {
+          if (!isUnlimited) return false;
+        } else if (timeLimit === '3H') {
+          if (!isUnlimited && fm < 180) return false;
+        } else if (timeLimit === '2H') {
+          if (!isUnlimited && fm < 120) return false;
+        } else if (timeLimit === '1H') {
+          if (!isUnlimited && fm < 60) return false;
+        }
       }
       if (ref && radiusKm > 0 && typeof st.distanceKm === 'number') {
         return st.distanceKm <= radiusKm;
@@ -4252,7 +4268,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   // Map filters & Live Port Availability check
-  ['mapFilterCountry', 'mapFilterNetwork', 'mapFilterTech', 'mapFilterPriceTier', 'mapFilterOnlyFree'].forEach((id) => {
+  ['mapFilterCountry', 'mapFilterNetwork', 'mapFilterTech', 'mapFilterPriceTier', 'mapFilterTimeLimit', 'mapFilterOnlyFree'].forEach((id) => {
     document.getElementById(id)?.addEventListener('change', () => {
       if (id === 'mapFilterCountry' && appState.mapInstance) {
         const c = document.getElementById('mapFilterCountry').value;

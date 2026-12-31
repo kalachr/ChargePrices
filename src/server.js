@@ -71,7 +71,10 @@ const {
 } = require('./abrpService');
 const {
   getAbrpAuthStatus,
-  refreshAbrpToken
+  refreshAbrpToken,
+  ensureFreshAbrpSession,
+  loginWithAbrpPassword,
+  importAbrpToken
 } = require('./abrpAuthService');
 const {
   isAbrpAssetPath,
@@ -2416,6 +2419,28 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/abrp/auth/refresh' && req.method === 'POST') {
       const refreshRes = await refreshAbrpToken();
       sendJson(res, refreshRes.ok ? 200 : 400, refreshRes);
+      return;
+    }
+
+    if (pathname === '/api/abrp/auth/sync' && (req.method === 'GET' || req.method === 'POST')) {
+      const syncAuth = await ensureFreshAbrpSession();
+      sendJson(res, 200, syncAuth);
+      return;
+    }
+
+    if (pathname === '/api/abrp/auth/import' && req.method === 'POST') {
+      const bodyBuf = await readRequestBody(req);
+      const payload = JSON.parse(bodyBuf.toString('utf8') || '{}');
+      const importRes = importAbrpToken(payload.token || payload);
+      sendJson(res, importRes.ok ? 200 : 400, importRes);
+      return;
+    }
+
+    if (pathname === '/api/abrp/auth/login-direct' && req.method === 'POST') {
+      const bodyBuf = await readRequestBody(req);
+      const payload = JSON.parse(bodyBuf.toString('utf8') || '{}');
+      const loginRes = await loginWithAbrpPassword(payload.username || payload.email, payload.password);
+      sendJson(res, loginRes.ok ? 200 : 400, loginRes);
       return;
     }
 
