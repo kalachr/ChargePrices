@@ -732,12 +732,15 @@ function buildAuthBootstrapScript(authData, initParams, includeHud) {
       var origPushState = window.history.pushState;
 
       var preserveBase = function(url) {
-        if (!url) return url;
+        if (!url) return initialPathname + (window.location.search || '');
         try {
           var target = new URL(url, window.location.href);
           if (target.origin === window.location.origin) {
             if (target.pathname === '/' || (initialPathname.match(/^\/(ChargePrices|ChargingPrices|ChargingPrice|abrp|tesla)/i) && target.pathname === '/')) {
               target.pathname = initialPathname;
+              if (!target.search && window.location.search) {
+                target.search = window.location.search;
+              }
               return target.pathname + target.search + target.hash;
             }
           }
